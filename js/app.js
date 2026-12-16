@@ -141,7 +141,7 @@
                    <span id="qty">1</span>
                    <button data-q="1" aria-label="Increase">+</button>
                  </div>
-                 <button class="btn btn-primary grow" id="addBtn">Add To Bag</button>
+                 <button class="btn btn-primary grow btn-add" id="addBtn"><span class="btn-text">Add To Bag</span></button>
                </div>`}
 
           <div class="accordion">
@@ -163,9 +163,12 @@
           </div>
         </div>
       </section>
-      <div class="sticky-buy" ${soon ? "hidden" : ""}>
-        <div><div class="sb-name">${esc(p.name)}</div><div class="sb-price" id="sbPrice">${money(def.price)}</div></div>
-        <button class="btn btn-primary" id="addBtn2">Add To Bag</button>
+      <div class="sticky-buy" id="stickyBuy" ${soon ? "hidden" : ""} aria-hidden="true">
+        <div class="sb-content">
+          <div><div class="sb-name">${esc(p.name)}</div><div class="sb-price" id="sbPrice">${money(def.price)}</div></div>
+          <button class="btn btn-primary" id="addBtn2" tabindex="-1">Add To Bag</button>
+        </div>
+        <div class="sb-check" aria-hidden="true"></div>
       </div>`;
     },
 
@@ -248,12 +251,85 @@
     const add = () => {
       Cart.add(p.id, ver, qty);
       const v = p.versions.find((x) => x.id === ver);
-      toast(`Added ${qty} × ${p.name} ${v.label}`);
+      announce(`Added ${qty} × ${p.name} ${v.label} to bag`);
     };
-    const a1 = $("#addBtn"), a2 = $("#addBtn2");
-    if (a1) a1.addEventListener("click", add);
-    if (a2) a2.addEventListener("click", add);
+
+    const a1 = $("#addBtn"), a2 = $("#addBtn2"), bar = $("#stickyBuy");
+    if (!a1 || !bar) return;
+
+    // Inline button: text fades, swirl-to-check plays inside the button.
+    a1.addEventListener("click", async () => {
+      if (a1.classList.contains("done")) return;
+      add();
+      a1.classList.add("done");
+      await playCheck(a1);
+      await wait(700);
+      a1.classList.remove("done");
+      await wait(250);
+      clearCheck(a1);
+    });
+
+    // Sticky bar: grows, content fades, swirl-to-check plays in the middle.
+    a2.addEventListener("click", async () => {
+      if (bar.classList.contains("adding")) return;
+      add();
+      bar.classList.add("adding");
+      await wait(260);
+      await playCheck($(".sb-check", bar));
+      await wait(750);
+      bar.classList.remove("adding");
+      await wait(300);
+      clearCheck($(".sb-check", bar));
+      setBarVisible(barWanted);
+    });
+
+    // Show the sticky bar only once the inline Add To Bag row has scrolled off the top.
+    let barWanted = false;
+    const setBarVisible = (on) => {
+      if (bar.classList.contains("adding")) return; // finish the animation first
+      bar.classList.toggle("visible", on);
+      bar.setAttribute("aria-hidden", String(!on));
+      a2.tabIndex = on ? 0 : -1;
+    };
+    observer = new IntersectionObserver(([e]) => {
+      barWanted = !e.isIntersecting && e.boundingClientRect.top < 56;
+      setBarVisible(barWanted);
+    }, { rootMargin: "-56px 0px 0px 0px" });
+    observer.observe($(".qty-row"));
   }
+
+  // ---------- Swirl → checkmark animation ----------
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  // One continuous stroke: a full loop around the circle that flows into a checkmark.
+  const SWIRL_PATH = "M6 26A20 20 0 1 1 46 26A20 20 0 1 1 6 26C9.5 26 12.5 24 16 27L23 34L37 19";
+  const CHECK_LEN = Math.hypot(7, 7) + Math.hypot(14, 15);
+
+  function playCheck(host) {
+    clearCheck(host);
+    host.insertAdjacentHTML("beforeend",
+      `<svg class="swirl" viewBox="0 0 52 52" aria-hidden="true"><path d="${SWIRL_PATH}"/></svg>`);
+    const svg = host.querySelector(".swirl"), path = svg.querySelector("path");
+    const L = path.getTotalLength(), D = CHECK_LEN;
+    path.style.strokeDasharray = `${D} ${L}`;
+    const dur = reduceMotion.matches ? 1 : 950;
+    // A short dash travels around the loop and comes to rest exactly on the check.
+    const draw = path.animate(
+      [{ strokeDashoffset: D }, { strokeDashoffset: -(L - D) }],
+      { duration: dur, easing: "cubic-bezier(.55,0,.25,1)", fill: "forwards" }
+    );
+    svg.animate(
+      [{ transform: "rotate(-120deg) scale(.7)" }, { transform: "rotate(0) scale(1)" }],
+      { duration: dur, easing: "cubic-bezier(.3,.7,.2,1)", fill: "forwards" }
+    );
+    return draw.finished.then(() => {
+      if (!reduceMotion.matches)
+        svg.animate([{ transform: "scale(1)" }, { transform: "scale(1.18)" }, { transform: "scale(1)" }],
+          { duration: 320, easing: "ease-out" });
+    });
+  }
+  const clearCheck = (host) => host.querySelectorAll(".swirl").forEach((s) => s.remove());
+  const announce = (msg) => { const t = $("#toast"); t.classList.add("sr-only"); t.textContent = msg; };
 
   function bindShop() {
     app.querySelectorAll(".pill").forEach((b) =>
@@ -279,7 +355,9 @@
   }
 
   // ---------- Router ----------
+  let observer = null;
   function render() {
+    if (observer) { observer.disconnect(); observer = null; }
     const [, route, param] = (location.hash.replace(/^#/, "") || "/").split("/");
     let html;
     if (!route) html = views.home();
@@ -311,6 +389,7 @@
   let toastTimer;
   function toast(msg) {
     const t = $("#toast");
+    t.classList.remove("sr-only");
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
