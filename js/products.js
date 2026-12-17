@@ -5,6 +5,9 @@ window.PRODUCTS = [
     id: "laundry-lift",
     name: "Laundry Lift",
     tag: "Laundry Booster",
+    // Product photos for the swipeable gallery, e.g. ["images/laundry-lift-1.jpg", "images/laundry-lift-2.jpg"].
+    // Leave empty to show placeholder slides.
+    photos: [],
     status: "available",
     short: "Oxygen-powered booster that pulls sweat, stains and grime out of your gym kit.",
     description:
@@ -39,6 +42,7 @@ window.PRODUCTS = [
     id: "gym-juice",
     name: "Gym Juice",
     tag: "Odor Eliminator",
+    photos: [],
     status: "coming-soon",
     short: "Liquid sanitizing rinse for the softener drawer. Kills the funk at the source.",
     description:

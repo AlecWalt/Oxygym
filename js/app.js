@@ -13,6 +13,52 @@
       <span class="ph-word ph-word2">${esc(p.name.split(" ").slice(1).join(" "))}</span>
     </div>`;
 
+  // Swipeable, borderless product photo gallery
+  const PLACEHOLDER_SLIDES = 3;
+  const gallery = (p) => {
+    const photos = p.photos && p.photos.length ? p.photos : null;
+    const n = photos ? photos.length : PLACEHOLDER_SLIDES;
+    const slides = Array.from({ length: n }, (_, i) => `
+      <div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}">
+        ${photos
+          ? `<img src="${esc(photos[i])}" alt="${esc(p.name)} photo ${i + 1}" ${i ? 'loading="lazy"' : ""} draggable="false">`
+          : `<div class="slide-ph">
+               <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.5-2h5L16 6"/><circle cx="12" cy="13" r="3.5"/></svg>
+               <span>Photo ${i + 1} · Coming Soon</span>
+             </div>`}
+      </div>`).join("");
+    return `
+      <div class="gallery" aria-roledescription="carousel" aria-label="${esc(p.name)} photos">
+        <div class="gallery-track" id="galleryTrack">${slides}</div>
+        ${n > 1 ? `
+        <div class="gallery-dots">
+          ${Array.from({ length: n }, (_, i) => `<button class="dot ${i ? "" : "active"}" data-slide="${i}" aria-label="Show photo ${i + 1}"></button>`).join("")}
+        </div>
+        <span class="gallery-count" id="galleryCount">1 / ${n}</span>` : ""}
+      </div>`;
+  };
+
+  function bindGallery() {
+    const track = $("#galleryTrack");
+    if (!track) return;
+    const dots = [...app.querySelectorAll(".gallery-dots .dot")];
+    const count = $("#galleryCount");
+    let current = 0;
+    const update = () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i === current) return;
+      current = i;
+      dots.forEach((d, j) => d.classList.toggle("active", j === i));
+      if (count) count.textContent = `${i + 1} / ${dots.length}`;
+    };
+    track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+    dots.forEach((d) =>
+      d.addEventListener("click", () =>
+        track.scrollTo({ left: +d.dataset.slide * track.clientWidth, behavior: "smooth" })
+      )
+    );
+  }
+
   const priceFrom = (p) =>
     p.status === "coming-soon" ? "Coming Soon" : "From " + money(Math.min(...p.versions.map((v) => v.price)));
 
@@ -113,7 +159,7 @@
       return `
       <section class="pdp">
         <a href="#/shop" class="back">← Shop</a>
-        ${placeholder(p, "ph-hero")}
+        ${gallery(p)}
         <div class="pdp-body">
           <div class="card-tag">${esc(p.tag)}</div>
           <h1 class="h1">${esc(p.name)}</h1>
@@ -226,6 +272,7 @@
   function bindProduct(id) {
     const p = find(id);
     if (!p) return;
+    bindGallery();
     let ver = (p.versions.find((v) => v.badge === "Most Popular") || p.versions[0]).id;
     let qty = 1;
     app.querySelectorAll(".ver").forEach((b) =>
