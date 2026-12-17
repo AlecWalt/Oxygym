@@ -6,11 +6,13 @@
   const find = (id) => PRODUCTS.find((p) => p.id === id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // Image placeholder block (no photos yet)
-  const placeholder = (p, size = "") => `
-    <div class="ph ${size} ${p.status === "coming-soon" ? "ph-dim" : ""}" aria-hidden="true">
-      <span class="ph-word">${esc(p.name.split(" ")[0])}</span>
-      <span class="ph-word ph-word2">${esc(p.name.split(" ").slice(1).join(" "))}</span>
+  // Product image for cards, feature block and bag: first photo, or a plain placeholder.
+  const CAMERA_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.5-2h5L16 6"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+  const productImage = (p, cls = "") => `
+    <div class="pimg ${cls}">
+      ${p.photos && p.photos.length
+        ? `<img src="${esc(p.photos[0])}" alt="${esc(p.name)}" loading="lazy" draggable="false">`
+        : `<div class="pimg-ph">${CAMERA_ICON}<span>Photo Coming Soon</span></div>`}
     </div>`;
 
   // Swipeable, borderless product photo gallery
@@ -23,7 +25,7 @@
         ${photos
           ? `<img src="${esc(photos[i])}" alt="${esc(p.name)} photo ${i + 1}" ${i ? 'loading="lazy"' : ""} draggable="false">`
           : `<div class="slide-ph">
-               <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.5-2h5L16 6"/><circle cx="12" cy="13" r="3.5"/></svg>
+               ${CAMERA_ICON}
                <span>Photo ${i + 1} · Coming Soon</span>
              </div>`}
       </div>`).join("");
@@ -64,7 +66,7 @@
 
   const card = (p) => `
     <a class="card" href="#/product/${p.id}">
-      ${placeholder(p)}
+      ${productImage(p)}
       ${p.status === "coming-soon" ? '<span class="chip chip-soon">Coming Soon</span>' : '<span class="chip">New</span>'}
       <div class="card-body">
         <div class="card-tag">${esc(p.tag)}</div>
@@ -107,7 +109,7 @@
       </section>
 
       <section class="feature">
-        ${placeholder(lift, "ph-tall")}
+        ${productImage(lift, "pimg-tall")}
         <div class="feature-body">
           <p class="eyebrow">Flagship</p>
           <h2 class="h2">Laundry Lift</h2>
@@ -241,7 +243,7 @@
       <ul class="bag">
         ${items.map((i) => `
           <li class="bag-item">
-            ${placeholder(i.p, "ph-thumb")}
+            ${productImage(i.p, "pimg-thumb")}
             <div class="bag-info">
               <div class="bag-name">${esc(i.p.name)}</div>
               <div class="muted small">${esc(i.v.label)} · ${esc(i.v.sub)}</div>
