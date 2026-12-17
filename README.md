@@ -31,6 +31,12 @@ js/app.js         Hash router and views: home, shop, product, cart
 - `#/product/gym-juice` — Gym Juice placeholder (coming soon)
 - `#/cart` — bag with quantity controls (checkout not connected yet)
 
+## Publishing updates
+
+The site is served by GitHub Pages from `main`. Browsers cache CSS and JS, so when you change
+`css/` or `js/` files, bump the `?v=` number on their links in `index.html` (all four together)
+so visitors get the new version right away.
+
 ## Adding product photos
 
 Put images in an `images/` folder and list them in the product's `photos` array in `js/products.js`, e.g. `photos: ["images/laundry-lift-1.jpg", "images/laundry-lift-2.jpg"]`. Square images (1:1) fit the gallery best. With no photos, the gallery shows placeholder slides.
