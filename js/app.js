@@ -1,10 +1,11 @@
-// OxyGym — tiny hash-router SPA. Routes: #/, #/shop, #/product/:id, #/cart
+// OxyGym — tiny hash-router SPA. Routes: #/, #/shop, #/product/:id (#/cart opens the bag card)
 (function () {
   const app = document.getElementById("app");
   const $ = (sel, el = document) => el.querySelector(sel);
   const money = (n) => "$" + n.toFixed(2);
   const find = (id) => PRODUCTS.find((p) => p.id === id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const FREE_SHIP = 40, SHIP_COST = 4.99;
 
   // Product image for cards, feature block and bag: first photo, or a plain placeholder.
   const CAMERA_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.5-2h5L16 6"/><circle cx="12" cy="13" r="3.5"/></svg>`;
@@ -82,17 +83,23 @@
       const lift = find("laundry-lift");
       return `
       <section class="hero">
-        <div class="hero-inner">
-          <p class="eyebrow">Performance Laundry Care</p>
-          <h1 class="hero-title">Train<br>Hard.<br><span class="accent">Wash<br>Harder.</span></h1>
-          <p class="hero-sub">Gym kit takes a beating. OxyGym is built to take the sweat, stains and stink out of it.</p>
-          <div class="hero-ctas">
-            <a href="#/shop" class="btn btn-primary">Shop Now</a>
-            <a href="#/product/laundry-lift" class="btn btn-ghost">Laundry Lift</a>
-          </div>
+        <p class="eyebrow">Performance Laundry Care</p>
+        <h1 class="hero-title">Train Hard.<br><span class="accent">Wash Harder.</span></h1>
+        <p class="hero-sub">Gym kit takes a beating. OxyGym takes the sweat, stains and stink out of it.</p>
+        <div class="hero-ctas">
+          <a href="#/shop" class="btn btn-primary">Shop Now</a>
+          <a href="#/product/laundry-lift" class="link-arrow">Laundry Lift →</a>
         </div>
-        <div class="hero-stripe">SIMPLY STRONGER · SIMPLY STRONGER · SIMPLY STRONGER · SIMPLY STRONGER ·</div>
       </section>
+
+      <div class="hero-media">${productImage(lift, "pimg-hero")}</div>
+
+      <div class="brand-strip" aria-hidden="true">
+        <div class="brand-track">
+          <span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span>
+          <span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span>
+        </div>
+      </div>
 
       <section class="section">
         <div class="section-head">
@@ -111,8 +118,8 @@
       <section class="feature">
         ${productImage(lift, "pimg-tall")}
         <div class="feature-body">
-          <p class="eyebrow">Flagship</p>
-          <h2 class="h2">Laundry Lift</h2>
+          <p class="eyebrow">The Flagship</p>
+          <h2 class="h2">Laundry <span class="accent">Lift</span></h2>
           <p>${esc(lift.description)}</p>
           <a href="#/product/laundry-lift" class="btn btn-primary btn-block">Shop Laundry Lift</a>
         </div>
@@ -120,16 +127,16 @@
 
       <section class="section why">
         <h2 class="h2">Why OxyGym</h2>
-        <ul class="why-list">
-          <li><strong>Built for synthetics.</strong> Gym fabrics trap odor. Our formula is designed to break it down.</li>
-          <li><strong>Booster, not a swap.</strong> Keep your detergent. Just add a scoop.</li>
-          <li><strong>Stain-lifting enzymes.</strong> Seven enzymes targeting sweat, oils and grime.</li>
-        </ul>
+        <ol class="why-list">
+          <li><span class="why-n">01</span><div><strong>Built for synthetics.</strong> Gym fabrics trap odor. Our formula is designed to break it down.</div></li>
+          <li><span class="why-n">02</span><div><strong>Booster, not a swap.</strong> Keep your detergent. Just add a scoop.</div></li>
+          <li><span class="why-n">03</span><div><strong>Stain-lifting enzymes.</strong> Seven enzymes targeting sweat, oils and grime.</div></li>
+        </ol>
       </section>
 
       <section class="cta-band">
-        <h2 class="h2">Your Kit Deserves Better.</h2>
-        <a href="#/shop" class="btn btn-invert">Shop The Range</a>
+        <h2 class="h2">Your Kit<br>Deserves <span class="accent">Better.</span></h2>
+        <a href="#/shop" class="btn btn-primary">Shop The Range</a>
       </section>`;
     },
 
@@ -201,7 +208,7 @@
               <summary>Ingredients</summary>
               <ul class="ing">${p.ingredients.map(ingRow).join("")}</ul>
               ${p.enzymes.length ? `
-                <h3 class="ing-h">Enzyme Blend <span class="muted">(${p.enzymes.length})</span></h3>
+                <h3 class="ing-h">Enzyme Blend <span class="accent">(${p.enzymes.length})</span></h3>
                 <ul class="ing">${p.enzymes.map(ingRow).join("")}</ul>` : ""}
             </details>
             <details>
@@ -218,51 +225,6 @@
         </div>
         <div class="sb-check" aria-hidden="true"></div>
       </div>`;
-    },
-
-    cart() {
-      const items = Cart.items()
-        .map((i) => {
-          const p = find(i.productId);
-          const v = p && p.versions.find((x) => x.id === i.versionId);
-          return p && v ? { ...i, p, v } : null;
-        })
-        .filter(Boolean);
-      if (!items.length) {
-        return `
-        <section class="page-head center">
-          <h1 class="h1">Your Bag</h1>
-          <p class="muted">Your bag is empty.</p>
-          <a href="#/shop" class="btn btn-primary">Start Shopping</a>
-        </section>`;
-      }
-      const subtotal = items.reduce((n, i) => n + i.v.price * i.qty, 0);
-      const ship = subtotal >= 40 ? 0 : 4.99;
-      return `
-      <section class="page-head"><h1 class="h1">Your Bag</h1></section>
-      <ul class="bag">
-        ${items.map((i) => `
-          <li class="bag-item">
-            ${productImage(i.p, "pimg-thumb")}
-            <div class="bag-info">
-              <div class="bag-name">${esc(i.p.name)}</div>
-              <div class="muted small">${esc(i.v.label)} · ${esc(i.v.sub)}</div>
-              <div class="qty qty-sm">
-                <button data-cq="-1" data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Decrease">−</button>
-                <span>${i.qty}</span>
-                <button data-cq="1" data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Increase">+</button>
-              </div>
-            </div>
-            <div class="bag-price">${money(i.v.price * i.qty)}</div>
-          </li>`).join("")}
-      </ul>
-      <section class="summary">
-        <div class="sum-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
-        <div class="sum-row"><span>Shipping</span><span>${ship ? money(ship) : "FREE"}</span></div>
-        <div class="sum-row sum-total"><span>Total</span><span>${money(subtotal + ship)}</span></div>
-        <button class="btn btn-primary btn-block" id="checkoutBtn">Checkout</button>
-        <p class="muted small center">Checkout is not connected yet.</p>
-      </section>`;
     },
 
     notFound() {
@@ -299,33 +261,37 @@
     );
     const add = () => {
       Cart.add(p.id, ver, qty);
-      const v = p.versions.find((x) => x.id === ver);
-      announce(`Added ${qty} × ${p.name} ${v.label} to bag`);
+      return { productId: p.id, versionId: ver, qty };
     };
 
     const a1 = $("#addBtn"), a2 = $("#addBtn2"), bar = $("#stickyBuy");
     if (!a1 || !bar) return;
 
-    // Inline button: text fades, swirl-to-check plays inside the button.
+    // Inline button: swirl-to-check inside the button, then the bag card pops up.
     a1.addEventListener("click", async () => {
       if (a1.classList.contains("done")) return;
-      add();
+      const added = add();
       a1.classList.add("done");
-      await playCheck(a1);
-      await wait(700);
+      const anim = playCheck(a1);
+      await wait(650);
+      Sheet.showAdded(added);
+      await anim;
+      await wait(500);
       a1.classList.remove("done");
       await wait(250);
       clearCheck(a1);
     });
 
-    // Sticky bar: grows, content fades, swirl-to-check plays in the middle.
+    // Sticky bar: grows, swirl-to-check, then hands off to the bag card.
     a2.addEventListener("click", async () => {
       if (bar.classList.contains("adding")) return;
-      add();
+      const added = add();
       bar.classList.add("adding");
-      await wait(260);
+      await wait(240);
       await playCheck($(".sb-check", bar));
-      await wait(750);
+      await wait(250);
+      Sheet.showAdded(added);
+      await wait(150);
       bar.classList.remove("adding");
       await wait(300);
       clearCheck($(".sb-check", bar));
@@ -335,7 +301,7 @@
     // Show the sticky bar only once the inline Add To Bag row has scrolled off the top.
     let barWanted = false;
     const setBarVisible = (on) => {
-      if (bar.classList.contains("adding")) return; // finish the animation first
+      if (bar.classList.contains("adding")) return;
       bar.classList.toggle("visible", on);
       bar.setAttribute("aria-hidden", String(!on));
       a2.tabIndex = on ? 0 : -1;
@@ -378,8 +344,6 @@
     });
   }
   const clearCheck = (host) => host.querySelectorAll(".swirl").forEach((s) => s.remove());
-  const announce = (msg) => { const t = $("#toast"); t.classList.add("sr-only"); t.textContent = msg; };
-
   function bindShop() {
     app.querySelectorAll(".pill").forEach((b) =>
       b.addEventListener("click", () => {
@@ -391,54 +355,240 @@
     );
   }
 
-  function bindCart() {
-    app.querySelectorAll("[data-cq]").forEach((b) =>
-      b.addEventListener("click", () => {
-        const item = Cart.items().find((i) => i.productId === b.dataset.p && i.versionId === b.dataset.v);
-        if (item) Cart.setQty(item.productId, item.versionId, item.qty + +b.dataset.cq);
-        render();
+  // ---------- Bottom bag card ----------
+  // Modes: "added" pops up with the item just added, then folds back down on its own.
+  //        "full" opens from the bag button and stays until dismissed.
+  const Sheet = (function () {
+    const el = $("#cartSheet"), body = $("#sheetBody"), scrimEl = $("#sheetScrim"), grip = $("#sheetGrip");
+    const cartBtn = $("#cartBtn");
+    let mode = null, lastAdded = null, foldTimer = null, hovering = false;
+    const AUTO_FOLD = 3200;
+
+    const lines = () => Cart.items()
+      .map((i) => {
+        const p = find(i.productId);
+        const v = p && p.versions.find((x) => x.id === i.versionId);
+        return p && v ? { ...i, p, v } : null;
       })
-    );
-    const c = $("#checkoutBtn");
-    if (c) c.addEventListener("click", () => toast("Checkout coming soon"));
-  }
+      .filter(Boolean);
+    const totals = (items) => {
+      const subtotal = items.reduce((n, i) => n + i.v.price * i.qty, 0);
+      const ship = subtotal === 0 || subtotal >= FREE_SHIP ? 0 : SHIP_COST;
+      return { subtotal, ship, total: subtotal + ship, count: items.reduce((n, i) => n + i.qty, 0) };
+    };
+    const shipBar = (subtotal) => {
+      const left = FREE_SHIP - subtotal, pct = Math.min(100, (subtotal / FREE_SHIP) * 100);
+      return `
+        <div class="ship">
+          <div class="ship-text">${left > 0 ? `You're <b>${money(left)}</b> away from free shipping` : `<b>Free shipping</b> unlocked`}</div>
+          <div class="ship-track"><span style="width:${pct}%"></span></div>
+        </div>`;
+    };
+    const row = (i, controls) => `
+      <li class="line">
+        ${productImage(i.p, "pimg-thumb")}
+        <div class="line-info">
+          <div class="line-name">${esc(i.p.name)}</div>
+          <div class="muted small">${esc(i.v.label)} · ${esc(i.v.sub)}${controls ? "" : ` · Qty ${i.qty}`}</div>
+          ${controls ? `
+          <div class="qty qty-sm">
+            <button data-cq="-1" data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Decrease">−</button>
+            <span>${i.qty}</span>
+            <button data-cq="1" data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Increase">+</button>
+          </div>` : ""}
+        </div>
+        <div class="line-price">${money(i.v.price * i.qty)}</div>
+      </li>`;
+
+    function renderAdded() {
+      const items = lines(), t = totals(items);
+      const it = items.find((i) => i.productId === lastAdded.productId && i.versionId === lastAdded.versionId);
+      if (!it) return renderFull();
+      body.innerHTML = `
+        <div class="sheet-head">
+          <div class="added-title"><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>Added to Bag</div>
+          <button class="sheet-x" data-close aria-label="Close">×</button>
+        </div>
+        <ul class="lines">${row({ ...it, qty: lastAdded.qty }, false)}</ul>
+        <div class="added-foot">
+          <span class="muted small">Bag · ${t.count} item${t.count === 1 ? "" : "s"}</span>
+          <span class="added-sub">${money(t.subtotal)}</span>
+        </div>
+        <div class="sheet-ctas">
+          <button class="btn btn-outline" data-full>View Bag</button>
+          <button class="btn btn-primary" data-checkout>Checkout</button>
+        </div>`;
+    }
+
+    function renderFull() {
+      const items = lines(), t = totals(items);
+      if (!items.length) {
+        body.innerHTML = `
+          <div class="sheet-head"><h2 class="sheet-title">Your Bag</h2><button class="sheet-x" data-close aria-label="Close">×</button></div>
+          <div class="sheet-empty">
+            <p class="muted">Your bag is empty.</p>
+            <a href="#/shop" class="btn btn-primary" data-close>Start Shopping</a>
+          </div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div class="sheet-head">
+          <h2 class="sheet-title">Your Bag <span class="accent">(${t.count})</span></h2>
+          <button class="sheet-x" data-close aria-label="Close">×</button>
+        </div>
+        ${shipBar(t.subtotal)}
+        <ul class="lines lines-scroll">${items.map((i) => row(i, true)).join("")}</ul>
+        <div class="summary">
+          <div class="sum-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
+          <div class="sum-row"><span>Shipping</span><span>${t.ship ? money(t.ship) : "FREE"}</span></div>
+          <div class="sum-row sum-total"><span>Total</span><span>${money(t.total)}</span></div>
+        </div>
+        <button class="btn btn-primary btn-block" data-checkout>Checkout</button>`;
+    }
+
+    function setOpen(on) {
+      el.classList.toggle("open", on);
+      el.classList.toggle("is-full", on && mode === "full");
+      el.setAttribute("aria-hidden", String(!on));
+      scrimEl.classList.toggle("open", on && mode === "full");
+      document.body.classList.toggle("sheet-open", on);
+      document.body.classList.toggle("sheet-full", on && mode === "full");
+      cartBtn.classList.toggle("active", on);
+      cartBtn.setAttribute("aria-expanded", String(on));
+    }
+
+    function showAdded(added) {
+      lastAdded = added;
+      if (mode === "full" && el.classList.contains("open")) { renderFull(); return; }
+      mode = "added";
+      renderAdded();
+      // Re-trigger the pop even if it's already up.
+      el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+      setOpen(true);
+      scheduleFold(AUTO_FOLD);
+    }
+    function showFull() {
+      clearTimeout(foldTimer);
+      mode = "full";
+      renderFull();
+      setOpen(true);
+    }
+    function close() {
+      clearTimeout(foldTimer);
+      if (!el.classList.contains("open")) return;
+      const wasAdded = mode === "added";
+      setOpen(false);
+      mode = null;
+      if (wasAdded) bumpBadge();
+    }
+    function scheduleFold(ms) {
+      clearTimeout(foldTimer);
+      foldTimer = setTimeout(() => { if (mode === "added" && !hovering) close(); }, ms);
+    }
+    const toggle = () => (el.classList.contains("open") && mode === "full" ? close() : showFull());
+
+    // Pause auto-fold while the shopper is touching or hovering the card.
+    el.addEventListener("pointerenter", () => { hovering = true; });
+    el.addEventListener("pointerleave", () => { hovering = false; if (mode === "added") scheduleFold(1800); });
+    el.addEventListener("touchstart", () => { if (mode === "added") scheduleFold(4000); }, { passive: true });
+
+    body.addEventListener("click", (e) => {
+      const t = e.target.closest("button, a");
+      if (!t) return;
+      if (t.hasAttribute("data-close")) close();
+      else if (t.hasAttribute("data-full")) showFull();
+      else if (t.hasAttribute("data-checkout")) toast("Checkout coming soon");
+      else if (t.dataset.cq) {
+        const item = Cart.items().find((i) => i.productId === t.dataset.p && i.versionId === t.dataset.v);
+        if (item) Cart.setQty(item.productId, item.versionId, item.qty + +t.dataset.cq);
+        renderFull();
+      }
+    });
+    scrimEl.addEventListener("click", close);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+
+    // Drag the card down to dismiss it.
+    let startY = null, dy = 0;
+    const onDown = (e) => {
+      if (!el.classList.contains("open")) return;
+      if (e.target.closest("button, a, .lines-scroll")) return;
+      startY = e.clientY; dy = 0;
+      el.classList.add("dragging");
+      el.setPointerCapture(e.pointerId);
+    };
+    const onMove = (e) => {
+      if (startY === null) return;
+      dy = Math.max(0, e.clientY - startY);
+      el.style.transform = `translateY(${dy}px)`;
+    };
+    const onUp = () => {
+      if (startY === null) return;
+      el.classList.remove("dragging");
+      el.style.transform = "";
+      startY = null;
+      if (dy > 70) close();
+    };
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    grip.addEventListener("click", close);
+
+    return { showAdded, showFull, close, toggle };
+  })();
 
   // ---------- Router ----------
   let observer = null;
   function render() {
     if (observer) { observer.disconnect(); observer = null; }
-    const [, route, param] = (location.hash.replace(/^#/, "") || "/").split("/");
+    let [, route, param] = (location.hash.replace(/^#/, "") || "/").split("/");
+    if (route === "cart") {
+      // Old cart page links open the bag card instead.
+      history.replaceState(null, "", location.pathname + location.search + "#/");
+      route = ""; param = undefined;
+      setTimeout(Sheet.showFull, 50);
+    }
     let html;
     if (!route) html = views.home();
     else if (route === "shop") html = views.shop();
     else if (route === "product") html = views.product(param);
-    else if (route === "cart") html = views.cart();
     else html = views.notFound();
     app.innerHTML = html;
     document.body.classList.toggle("has-sticky", route === "product" && !!$(".sticky-buy:not([hidden])"));
     if (route === "product") bindProduct(param);
     if (route === "shop") bindShop();
-    if (route === "cart") bindCart();
+    // Highlight the current page in the menu.
+    const key = route ? (param ? `${route}/${param}` : route) : "home";
+    document.querySelectorAll(".drawer [data-route]").forEach((a) => {
+      const on = a.dataset.route === key;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
     closeMenu();
   }
 
-  // ---------- Chrome: menu, cart badge, toast ----------
+  // ---------- Chrome: menu, bag button, badge, toast ----------
   const drawer = $("#drawer"), scrim = $("#scrim"), menuBtn = $("#menuBtn");
-  function openMenu() { drawer.classList.add("open"); scrim.classList.add("open"); menuBtn.setAttribute("aria-expanded", "true"); drawer.setAttribute("aria-hidden", "false"); }
+  function openMenu() { Sheet.close(); document.documentElement.style.setProperty("--menu-top", Math.max(0, $(".topbar").getBoundingClientRect().bottom) + "px"); drawer.classList.add("open"); scrim.classList.add("open"); menuBtn.setAttribute("aria-expanded", "true"); drawer.setAttribute("aria-hidden", "false"); }
   function closeMenu() { drawer.classList.remove("open"); scrim.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); drawer.setAttribute("aria-hidden", "true"); }
   menuBtn.addEventListener("click", () => (drawer.classList.contains("open") ? closeMenu() : openMenu()));
   scrim.addEventListener("click", closeMenu);
+  $("#cartBtn").addEventListener("click", () => { closeMenu(); Sheet.toggle(); });
+  $("#drawerBag").addEventListener("click", () => { closeMenu(); Sheet.showFull(); });
 
   function updateBadge() {
     const n = Cart.count(), el = $("#cartCount");
     el.textContent = n;
     el.hidden = n === 0;
   }
+  function bumpBadge() {
+    const el = $("#cartCount");
+    el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+  }
 
   let toastTimer;
   function toast(msg) {
     const t = $("#toast");
-    t.classList.remove("sr-only");
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
@@ -446,7 +596,7 @@
   }
 
   document.addEventListener("cart:change", updateBadge);
-  window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", () => { Sheet.close(); render(); window.scrollTo(0, 0); });
   $("#year").textContent = new Date().getFullYear();
   updateBadge();
   render();

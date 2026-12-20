@@ -20,7 +20,7 @@ index.html        App shell (header, menu, footer)
 css/styles.css    All styles, mobile-first
 js/products.js    Product catalog — names, 3 versions each, prices, ingredients
 js/cart.js        Cart stored in localStorage
-js/app.js         Hash router and views: home, shop, product, cart
+js/app.js         Hash router, views (home, shop, product) and the bottom bag card
 ```
 
 ## Pages
@@ -29,7 +29,7 @@ js/app.js         Hash router and views: home, shop, product, cart
 - `#/shop` — product grid with filters
 - `#/product/laundry-lift` — Laundry Lift with version picker and full ingredient list
 - `#/product/gym-juice` — Gym Juice placeholder (coming soon)
-- `#/cart` — bag with quantity controls (checkout not connected yet)
+- Bag — a card at the bottom of the screen. It pops up when an item is added, then folds away; the bag button in the header opens it with the full bag (`#/cart` links open it too). Checkout is not connected yet.
 
 ## Publishing updates
 
