@@ -22,7 +22,7 @@
   .btn, .chip, .ver, .ver-badge, .qty, .back, .cart-sheet, .sticky-buy, .toast, .pill, .features li { corner-shape: squircle; }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; } /* locking scroll won't shift the page */
 body { font-family: var(--body); color: var(--ink); background: var(--white); line-height: 1.55; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -95,7 +95,7 @@ img { max-width: 100%; display: block; }
 .drawer a:active, .drawer button:active, .drawer a.active { background: var(--accent); }
 .drawer-slogan { margin-top: auto; padding: 14px; font-family: var(--display); text-transform: uppercase; font-size: 18px; color: var(--grey-3); }
 .drawer-slogan span { color: var(--accent-ink); }
-.scrim { position: fixed; inset: var(--menu-top, 56px) 0 0; background: rgba(255,255,255,.6); backdrop-filter: blur(2px); z-index: 35; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.scrim { position: fixed; inset: var(--menu-top, 56px) 0 0; background: rgba(255,255,255,.7); z-index: 35; opacity: 0; pointer-events: none; transition: opacity .25s; }
 .scrim.open { opacity: 1; pointer-events: auto; }
 
 /* ---------- Buttons ---------- */
@@ -273,7 +273,7 @@ body.has-sticky .footer { padding-bottom: 110px; }
 .btn-add .swirl path { stroke: var(--ink); }
 
 /* ---------- Bottom bag card ---------- */
-.sheet-scrim { position: fixed; inset: 0; z-index: 44; background: rgba(255,255,255,.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.sheet-scrim { position: fixed; inset: 0; z-index: 44; background: rgba(255,255,255,.7); opacity: 0; pointer-events: none; transition: opacity .3s; }
 .sheet-scrim.open { opacity: 1; pointer-events: auto; }
 .cart-sheet {
   position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 45;
@@ -346,7 +346,7 @@ body.scroll-locked { overflow: hidden; overscroll-behavior: none; }
   .grid { grid-template-columns: repeat(3, 1fr); }
   .hero-media .pimg-hero { aspect-ratio: 16 / 7; }
   .feature { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
-  .pdp { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .pdp { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
   .sticky-buy { display: none; }
 
 }
@@ -438,6 +438,23 @@ summary:active { opacity: .6; }
   .reveal { opacity: 1; transform: none; }
 }
 
+/* Gallery arrows: only on larger screens with a pointer; fade in on hover */
+.gal-arrow { display: none; }
+@media (min-width: 768px) and (hover: hover) {
+  .gal-arrow {
+    display: grid; place-items: center; position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px;
+    border-radius: 50%; background: var(--white); color: var(--ink); box-shadow: 0 4px 16px rgba(0,0,0,.10);
+    opacity: 0; transition: opacity .2s ease, transform .25s var(--ease-out); z-index: 2;
+  }
+  .gal-prev { left: 16px; transform: translateX(-8px); }
+  .gal-next { right: 16px; transform: translateX(8px); }
+  .gallery:hover .gal-arrow, .gallery:focus-within .gal-arrow { opacity: 1; transform: none; }
+  .gallery:hover .gal-arrow:disabled, .gallery:focus-within .gal-arrow:disabled { opacity: 0; pointer-events: none; }
+  .gal-arrow:active svg { transform: translateX(var(--nudge, 0)); }
+  .gal-prev { --nudge: -2px; } .gal-next { --nudge: 2px; }
+  .gal-arrow svg { transition: transform .12s var(--ease-out); }
+}
+
 /* =====================================================================
    Bag as a full side panel on larger screens (kept last so it wins)
    ===================================================================== */
@@ -450,7 +467,9 @@ summary:active { opacity: .6; }
     transform: translateX(100%);
     transition: transform .32s cubic-bezier(.4, 0, 1, 1), visibility 0s .32s;
   }
-  .cart-sheet.open { transform: none; transition: transform .42s var(--ease-out), visibility 0s; }
+  .cart-sheet.open { transform: none; transition: transform .45s cubic-bezier(.16, 1, .3, 1), visibility 0s; }
+  .cart-sheet { will-change: transform; contain: layout paint; }
+  .line { will-change: transform, opacity; }
   .sheet-grip { display: none; }
   .sheet-body { flex: 1; }
   /* Shipping status sits in a grey bar at the top, as in the reference layout */

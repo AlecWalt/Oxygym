@@ -61,7 +61,13 @@
         <div class="gallery-dots">
           ${Array.from({ length: n }, (_, i) => `<button class="dot ${i ? "" : "active"}" data-slide="${i}" aria-label="Show photo ${i + 1}"></button>`).join("")}
         </div>
-        <span class="gallery-count" id="galleryCount">1 / ${n}</span>` : ""}
+        <span class="gallery-count" id="galleryCount">1 / ${n}</span>
+        <button class="gal-arrow gal-prev" data-dir="-1" aria-label="Previous photo" disabled>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="gal-arrow gal-next" data-dir="1" aria-label="Next photo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>` : ""}
       </div>`;
   };
 
@@ -79,7 +85,18 @@
       dots.forEach((d, j) => d.classList.toggle("active", j === i));
       if (count) count.textContent = `${i + 1} / ${dots.length}`;
     };
-    track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+    const prev = $(".gal-prev"), next = $(".gal-next");
+    const setArrows = () => {
+      if (!prev) return;
+      prev.disabled = current <= 0;
+      next.disabled = current >= dots.length - 1;
+    };
+    [prev, next].forEach((btn) => btn && btn.addEventListener("click", () => {
+      haptic("tap");
+      const to = Math.max(0, Math.min(dots.length - 1, current + +btn.dataset.dir));
+      track.scrollTo({ left: to * track.clientWidth, behavior: reduceMotionQ.matches ? "auto" : "smooth" });
+    }));
+    track.addEventListener("scroll", () => requestAnimationFrame(() => { update(); setArrows(); }), { passive: true });
     dots.forEach((d) =>
       d.addEventListener("click", () =>
         track.scrollTo({ left: +d.dataset.slide * track.clientWidth, behavior: "smooth" })
@@ -516,6 +533,31 @@
       }));
     }
 
+    // Patch values in the open bag without rebuilding it (no image reloads, smooth transitions).
+    // Falls back to a full render when lines were added or the bag became empty.
+    function update() {
+      if (mode !== "full") return renderFull();
+      const items = lines(), t = totals(items);
+      const domKeys = [...body.querySelectorAll(".line")].map((li) => li.dataset.key);
+      const keys = items.map((i) => `${i.p.id}|${i.v.id}`);
+      if (!items.length || keys.length !== domKeys.length || keys.some((k, n) => k !== domKeys[n])) return renderFull();
+      items.forEach((i) => {
+        const li = body.querySelector(`.line[data-key="${CSS.escape(`${i.p.id}|${i.v.id}`)}"]`);
+        setText(li.querySelector(".qty-n"), String(i.qty));
+        setText(li.querySelector(".line-price"), money(i.v.price * i.qty));
+      });
+      setText(body.querySelector(".sheet-title .accent"), `(${t.count} item${t.count === 1 ? "" : "s"})`);
+      const sums = body.querySelectorAll(".summary .sum-row span:last-child");
+      setText(sums[0], money(t.subtotal));
+      setText(sums[1], t.ship ? money(t.ship) : "FREE");
+      setText(sums[2], money(t.total));
+      const left = FREE_SHIP - t.subtotal, pct = Math.min(100, (t.subtotal / FREE_SHIP) * 100);
+      lastPct = pct;
+      body.querySelector(".ship-text").innerHTML = left > 0 ? `You're <b>${money(left)}</b> away from free shipping` : `<b>Free shipping</b> unlocked`;
+      body.querySelector(".ship-track span").style.width = pct + "%";
+    }
+    const setText = (el, v) => { if (el && el.textContent !== v) { el.textContent = v; bump(el); } };
+
     function checkoutButton(items) {
       const s = Checkout.status(items);
       return `
@@ -547,17 +589,22 @@
       const li = btn.closest(".line");
       haptic("heavy");
       if (li && !reduceMotionQ.matches) {
-        const h = li.offsetHeight;
+        // 1) slide straight out sideways (height and padding untouched, so no diagonal drift)
         await li.animate(
-          [{ transform: "translateX(0)", opacity: 1, height: h + "px" },
-           { transform: "translateX(-40px)", opacity: 0, height: h + "px", offset: 0.55 },
-           { transform: "translateX(-40px)", opacity: 0, height: "0px", paddingTop: "0px", paddingBottom: "0px" }],
-          { duration: 380, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }
+          [{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(-56px)", opacity: 0 }],
+          { duration: 240, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }
+        ).finished;
+        // 2) then close the gap it leaves
+        const cs = getComputedStyle(li);
+        await li.animate(
+          [{ height: li.offsetHeight + "px", paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom },
+           { height: "0px", paddingTop: "0px", paddingBottom: "0px" }],
+          { duration: 200, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }
         ).finished;
       }
       Cart.remove(btn.dataset.p, btn.dataset.v);
-      renderFull();
-      bump(body.querySelector(".sum-total span:last-child"));
+      if (li) li.remove();
+      update();
     }
 
     function setOpen(on) {
@@ -577,6 +624,7 @@
       lastAdded = added;
       if (desktop.matches) {
         // Desktop: open the full side panel and slide the added line in.
+        if (mode === "full" && el.classList.contains("open")) { update(); return; }
         showFull();
         const li = body.querySelector(`.line[data-key="${CSS.escape(added.productId + "|" + added.versionId)}"]`);
         if (li && !reduceMotionQ.matches) {
@@ -633,11 +681,7 @@
         if (item.qty + +t.dataset.cq < 1) { removeLine(t); return; }
         haptic("tap");
         Cart.setQty(item.productId, item.versionId, item.qty + +t.dataset.cq);
-        const key = `${t.dataset.p}|${t.dataset.v}`;
-        renderFull();
-        const li = body.querySelector(`.line[data-key="${CSS.escape(key)}"]`);
-        if (li) { bump(li.querySelector(".qty-n")); bump(li.querySelector(".line-price")); }
-        bump(body.querySelector(".sum-total span:last-child"));
+        update();
       }
     });
     scrimEl.addEventListener("click", () => { haptic("tap"); close(); });

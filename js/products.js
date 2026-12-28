@@ -18,8 +18,8 @@ window.PRODUCTS = [
     // ["6 Proteins", "No Optical Brighteners", "Fragrance Free", "Made in USA", "Works with Any Detergent"]
     features: [],
     description:
-      "Laundry Lift is a powder booster you add alongside your regular detergent — not a replacement. " +
-      "It whitens, lifts stains and improves wash performance so your training gear comes out cleaner every cycle.",
+      "Laundry Lift is a powder booster you add alongside your regular detergent. It whitens, lifts stains and " +
+      "improves wash performance so your clothes come out cleaner every cycle. One scoop, any detergent, any machine.",
     howTo: [
       "Add one scoop to the drum with your usual detergent.",
       "Wash on the warmest setting your gear allows.",
