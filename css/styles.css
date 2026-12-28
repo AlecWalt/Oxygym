@@ -244,7 +244,7 @@ details > p, .howto { padding-bottom: 20px; color: var(--grey-4); }
 .ing-name { font-weight: 600; }
 .ing-role { font-size: 13px; color: var(--grey-3); }
 .ing li.is-ph .ing-name { color: var(--grey-3); font-style: italic; }
-.ing-h { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 16px; letter-spacing: .06em; margin: 6px 0 2px; }
+.ing-h { font-family: var(--body); font-weight: 600; font-size: 17px; line-height: 1.35; color: var(--ink); margin: 18px 0 2px; }
 
 /* ---------- Sticky add-to-bag bar (white card) ---------- */
 .sticky-buy {
