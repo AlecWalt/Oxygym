@@ -367,7 +367,7 @@ summary:active { opacity: .6; }
 
 /* Value change bump (prices, quantities, totals) */
 .bumping { display: inline-block; animation: num-bump .34s var(--ease-out); }
-@keyframes num-bump { 0% { transform: translateY(6px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes num-bump { 0% { transform: translateX(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 /* Shop grid cards enter after filtering */
 .card.enter { animation: card-in .42s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }

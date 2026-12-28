@@ -60,5 +60,4 @@ Put images in an `images/` folder and list them in the product's `photos` array 
 ## To do
 
 - Product photos (currently styled placeholder blocks)
-- Confirm the 7th enzyme in Laundry Lift (placeholder in `js/products.js`)
 - Gym Juice ingredients, versions and pricing

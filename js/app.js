@@ -110,7 +110,7 @@
       <section class="hero">
         <p class="eyebrow">Performance Laundry Care</p>
         <h1 class="hero-title">Train Hard.<br><span class="accent">Wash Harder.</span></h1>
-        <p class="hero-sub">Gym kit takes a beating. OxyGym takes the sweat, stains and stink out of it.</p>
+        <p class="hero-sub">Oxygen powered for stronger, healthier cleaning</p>
         <div class="hero-ctas">
           <a href="#/shop" class="btn btn-primary">Shop Now</a>
           <a href="#/product/laundry-lift" class="link-arrow">Laundry Lift →</a>
@@ -128,14 +128,14 @@
 
       <section class="section">
         <div class="section-head">
-          <h2 class="h2">The Lineup</h2>
+          <h2 class="h2">Shop</h2>
           <a href="#/shop" class="link-arrow">View All</a>
         </div>
         <div class="rail">${PRODUCTS.map(card).join("")}</div>
       </section>
 
       <section class="section stats">
-        <div class="stat"><span class="stat-n">7</span><span class="stat-l">Active Enzymes</span></div>
+        <div class="stat"><span class="stat-n">6</span><span class="stat-l">Active Proteins</span></div>
         <div class="stat"><span class="stat-n">O<sub>2</sub></span><span class="stat-l">Oxygen Boost</span></div>
         <div class="stat"><span class="stat-n">+1</span><span class="stat-l">Works With Your Detergent</span></div>
       </section>
@@ -155,12 +155,12 @@
         <ol class="why-list">
           <li><span class="why-n">01</span><div><strong>Built for synthetics.</strong> Gym fabrics trap odor. Our formula is designed to break it down.</div></li>
           <li><span class="why-n">02</span><div><strong>Booster, not a swap.</strong> Keep your detergent. Just add a scoop.</div></li>
-          <li><span class="why-n">03</span><div><strong>Stain-lifting enzymes.</strong> Seven enzymes targeting sweat, oils and grime.</div></li>
+          <li><span class="why-n">03</span><div><strong>Stain-lifting proteins.</strong> Six proteins targeting sweat, oils and grime.</div></li>
         </ol>
       </section>
 
       <section class="cta-band">
-        <h2 class="h2">Your Kit<br>Deserves <span class="accent">Better.</span></h2>
+        <h2 class="h2">Your Gear<br>Deserves <span class="accent">Better.</span></h2>
         <a href="#/shop" class="btn btn-primary">Shop The Range</a>
       </section>`;
     },
@@ -232,9 +232,9 @@
             <details ${soon ? "" : "open"}>
               <summary>Ingredients</summary>
               <ul class="ing">${p.ingredients.map(ingRow).join("")}</ul>
-              ${p.enzymes.length ? `
-                <h3 class="ing-h">Enzyme Blend <span class="accent">(${p.enzymes.length})</span></h3>
-                <ul class="ing">${p.enzymes.map(ingRow).join("")}</ul>` : ""}
+              ${p.proteins.length ? `
+                <h3 class="ing-h">Protein Blend <span class="accent">(${p.proteins.length})</span></h3>
+                <ul class="ing">${p.proteins.map(ingRow).join("")}</ul>` : ""}
             </details>
             <details>
               <summary>How To Use</summary>

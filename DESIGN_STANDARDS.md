@@ -11,6 +11,8 @@ section of the OxyGym AI Context File.)
 - **No scale changes** on text: no `scale()` on buttons, links, labels, badges, prices,
   quantities or the logo, or on any container whose scaling would scale text inside it.
 - Press/tap feedback on text elements: a small `translateY` or an opacity fade.
+- When a displayed value changes (prices, quantities, totals, counts), the new value slides in
+  **horizontally** while fading in. Never vertically.
 - Icons and photos without text may scale or rotate (e.g. the menu icon morphing into an X).
 - All motion respects `prefers-reduced-motion`.
 
@@ -25,6 +27,14 @@ section of the OxyGym AI Context File.)
   (blue text on white).
 - An element containing blue may fade in/out as a whole during an animation; that brief fade
   doesn't count as partial-opacity blue.
+
+## Standard 3: Terminology
+
+- Call the active ingredients **proteins**, never "enzymes", anywhere (copy, labels, code
+  comments shown to users, marketing). Laundry Lift's protein blend is six proteins: Lipase,
+  Protease, Amylase, Lactase, Cellulase and Pectic Protein.
+- Never use the term **"gym kit"** (or "your kit") anywhere. Use "gear", "training gear" or
+  "gym clothes" instead.
 
 ## Navigation
 

@@ -12,7 +12,7 @@ window.PRODUCTS = [
     // Leave empty to show placeholder slides.
     photos: [],
     status: "available",
-    short: "Oxygen-powered booster that pulls sweat, stains and grime out of your gym kit.",
+    short: "Oxygen-powered booster that pulls sweat, stains and grime out of your training gear.",
     description:
       "Laundry Lift is a powder booster you add alongside your regular detergent — not a replacement. " +
       "It whitens, lifts stains and improves wash performance so your training gear comes out cleaner every cycle.",
@@ -31,14 +31,14 @@ window.PRODUCTS = [
       { name: "Sodium Carbonate", role: "Water softener — boosts cleaning power" },
       { name: "TAED", role: "Bleach activator — works at lower temps" },
     ],
-    enzymes: [
-      { name: "Protease", role: "Breaks down sweat & protein stains" },
+    // Always called "proteins" on the site, never "enzymes" (see DESIGN_STANDARDS.md).
+    proteins: [
       { name: "Lipase", role: "Breaks down body oils & grease" },
+      { name: "Protease", role: "Breaks down sweat & protein stains" },
       { name: "Amylase", role: "Breaks down starch-based stains" },
-      { name: "Pectic Enzyme", role: "Breaks down fruit & plant stains" },
-      { name: "Cellulase", role: "Keeps cotton fibres smooth & bright" },
       { name: "Lactase", role: "Breaks down dairy-based residue" },
-      { name: "Enzyme #7 (TBD)", role: "Placeholder — to be confirmed", placeholder: true },
+      { name: "Cellulase", role: "Keeps cotton fibres smooth & bright" },
+      { name: "Pectic Protein", role: "Breaks down fruit & plant stains" },
     ],
   },
   {
@@ -65,6 +65,6 @@ window.PRODUCTS = [
       { name: "Ingredient TBD", role: "Placeholder", placeholder: true },
       { name: "Ingredient TBD", role: "Placeholder", placeholder: true },
     ],
-    enzymes: [],
+    proteins: [],
   },
 ];
