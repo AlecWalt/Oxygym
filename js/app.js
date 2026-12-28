@@ -29,6 +29,26 @@
   }, { passive: false });
 
   // Brief "bump" on an element whose value just changed.
+  // Value change: the old text slides out to the left, the new text slides in from the right.
+  // Rapid changes are safe: only the latest value is shown once the outgoing slide ends.
+  const swapText = (el, v) => {
+    if (!el) return;
+    v = String(v);
+    if ((el._to ?? el.textContent) === v) return;
+    el._to = v;
+    if (reduceMotionQ.matches) { el.textContent = v; return; }
+    el.classList.add("swap");
+    el.getAnimations().forEach((a) => a.cancel());
+    const out = el.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(-10px)", opacity: 0 }],
+      { duration: 130, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+    out.onfinish = () => {
+      if (el._to !== v) return;
+      el.textContent = v;
+      out.cancel();
+      el.animate([{ transform: "translateX(10px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+        { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+    };
+  };
   const bump = (el) => { if (!el || reduceMotionQ.matches) return; el.classList.remove("bumping"); void el.offsetWidth; el.classList.add("bumping"); };
 
   // Product image for cards, feature block and bag: first photo, or a plain placeholder.
@@ -112,9 +132,8 @@
       ${productImage(p)}
       ${p.status === "coming-soon" ? '<span class="chip chip-soon">Coming Soon</span>' : '<span class="chip">New</span>'}
       <div class="card-body">
-        <div class="card-tag">${esc(p.tag)}</div>
         <div class="card-name">${esc(p.name)}</div>
-        <div class="card-meta">${p.versions.length} versions</div>
+        <div class="card-tag">${esc(p.tag)}</div>
         <div class="card-price">${priceFrom(p)}</div>
       </div>
     </a>`;
@@ -180,7 +199,6 @@
       <section class="page-head">
         <p class="eyebrow">All Products</p>
         <h1 class="h1">Shop</h1>
-        <p class="muted">${PRODUCTS.length} products · ${PRODUCTS.reduce((n, p) => n + p.versions.length, 0)} versions</p>
       </section>
       <div class="filters" role="tablist">
         <button class="pill active" data-filter="all">All</button>
@@ -205,8 +223,8 @@
         <a href="#/shop" class="back">← Shop</a>
         ${gallery(p)}
         <div class="pdp-body">
-          <div class="card-tag">${esc(p.tag)}</div>
           <h1 class="h1">${esc(p.name)}</h1>
+          <div class="card-tag pdp-tag">${esc(p.tag)}</div>
           <div class="pdp-price" id="pdpPrice">${soon ? "Coming Soon" : money(def.price)}</div>
           <p class="pdp-short">${esc(p.short)}</p>
           ${p.features && p.features.length ? `
@@ -277,6 +295,50 @@
       </section>`;
     },
 
+    faq() {
+      const lift = find("laundry-lift");
+      const sizes = lift.versions.map((v) => `${v.label} (${money(v.price)})`).join(", ");
+      const qa = [
+        ["What is Laundry Lift?", esc(lift.description)],
+        ["How do I use it?", "Add one scoop to the drum alongside your usual detergent, then wash as normal. It works with any detergent and any machine."],
+        ["Does it replace my detergent?", "No. Laundry Lift is a booster. Keep using your regular detergent and add a scoop on top."],
+        ["What's in it?", `Sodium percarbonate, sodium carbonate, TAED and a blend of six proteins: ${lift.proteins.map((x) => esc(x.name)).join(", ")}. See the full list on the <a href="#/product/laundry-lift" class="link">product page</a>.`],
+        ["Is it fragrance free?", "Yes. Laundry Lift is fragrance free and contains no optical brighteners."],
+        ["What sizes are available?", esc(sizes) + "."],
+        ["How much is shipping?", `Shipping is free on orders over ${money(FREE_SHIP)}. Orders under that ship for ${money(SHIP_COST)}.`],
+        ["When is Gym Juice coming?", "Gym Juice is in development. Check back soon."],
+      ];
+      return `
+      <section class="page-head">
+        <p class="eyebrow">Help</p>
+        <h1 class="h1">FAQ</h1>
+      </section>
+      <section class="accordion faq">
+        ${qa.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join("")}
+      </section>
+      <section class="section center faq-more">
+        <p class="muted">Still have a question?</p>
+        <a href="#/contact" class="btn btn-primary">Contact Us</a>
+      </section>`;
+    },
+
+    contact() {
+      return `
+      <section class="page-head">
+        <p class="eyebrow">Get In Touch</p>
+        <h1 class="h1">Contact</h1>
+        <p class="muted">Questions about an order or our products? Send us a message.</p>
+      </section>
+      <form class="contact-form" id="contactForm" novalidate>
+        <label class="field"><span>Name</span><input name="name" autocomplete="name" required></label>
+        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+        <label class="field"><span>Order number <em>(optional)</em></span><input name="order"></label>
+        <label class="field"><span>Message</span><textarea name="message" rows="5" required></textarea></label>
+        <button class="btn btn-primary btn-block" type="submit">Send Message</button>
+        <p class="muted small center">Prefer quick answers? Check the <a href="#/faq" class="link">FAQ</a>.</p>
+      </form>`;
+    },
+
     notFound() {
       return `<section class="page-head center"><h1 class="h1">404</h1><p class="muted">Page not found.</p><a href="#/" class="btn btn-primary">Go Home</a></section>`;
     },
@@ -296,12 +358,11 @@
         b.classList.add("active");
         b.setAttribute("aria-checked", "true");
         ver = b.dataset.ver;
-        $("#verLabel").textContent = b.dataset.label;
+        swapText($("#verLabel"), b.dataset.label);
         if (p.status !== "coming-soon") {
           const price = money(+b.dataset.price);
-          if ($("#pdpPrice").textContent !== price) bump($("#pdpPrice"));
-          $("#pdpPrice").textContent = price;
-          $("#sbPrice").textContent = price;
+          swapText($("#pdpPrice"), price);
+          swapText($("#sbPrice"), price);
         }
       })
     );
@@ -311,8 +372,7 @@
         if (next === qty) { haptic("warning"); shake($(".qty-row .qty")); return; }
         qty = next;
         haptic("tap");
-        $("#qty").textContent = qty;
-        bump($("#qty"));
+        swapText($("#qty"), qty);
       })
     );
     const add = () => {
@@ -549,7 +609,7 @@
       body.querySelector(".ship-text").innerHTML = left > 0 ? `You're <b>${money(left)}</b> away from free shipping` : `<b>Free shipping</b> unlocked`;
       body.querySelector(".ship-track span").style.width = pct + "%";
     }
-    const setText = (el, v) => { if (el && el.textContent !== v) { el.textContent = v; bump(el); } };
+    const setText = swapText;
 
     function checkoutButton(items) {
       const s = Checkout.status(items);
@@ -726,6 +786,8 @@
     else if (route === "shop") html = views.shop();
     else if (route === "product") html = views.product(param);
     else if (route === "success") html = views.success();
+    else if (route === "faq") html = views.faq();
+    else if (route === "contact") html = views.contact();
     else html = views.notFound();
     app.innerHTML = html;
     // Page entrance: content rises in.
@@ -738,6 +800,7 @@
     document.body.classList.toggle("has-sticky", route === "product" && !!$(".sticky-buy:not([hidden])"));
     if (route === "product") bindProduct(param);
     if (route === "shop") bindShop();
+    if (route === "contact") bindContact();
     // Highlight the current page in the menu.
     const key = route ? (param ? `${route}/${param}` : route) : "home";
     document.querySelectorAll(".drawer [data-route]").forEach((a) => {
@@ -749,6 +812,26 @@
   }
 
   // Animated open/close for the product page's accordions.
+  function bindContact() {
+    const form = $("#contactForm");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const bad = [...form.querySelectorAll("[required]")].filter((f) => !f.value.trim() || !f.checkValidity());
+      form.querySelectorAll(".field").forEach((f) => f.classList.remove("invalid"));
+      if (bad.length) {
+        bad.forEach((f) => f.closest(".field").classList.add("invalid"));
+        haptic("warning"); shake(bad[0].closest(".field")); bad[0].focus();
+        return;
+      }
+      const to = CFG.contactEmail;
+      if (!to) { haptic("warning"); toast("Contact form coming soon"); return; }
+      const d = Object.fromEntries(new FormData(form));
+      const body = `${d.message}\n\n${d.name}\n${d.email}${d.order ? `\nOrder: ${d.order}` : ""}`;
+      haptic("success");
+      location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent("OxyGym enquiry" + (d.order ? ` (order ${d.order})` : ""))}&body=${encodeURIComponent(body)}`;
+    });
+  }
+
   function bindAccordions() {
     app.querySelectorAll(".accordion details").forEach((d) => {
       const summary = d.querySelector("summary");
