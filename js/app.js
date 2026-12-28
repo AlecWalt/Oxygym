@@ -8,6 +8,26 @@
   const CFG = window.OXY_CONFIG || {};
   const FREE_SHIP = CFG.freeShippingOver ?? 40, SHIP_COST = CFG.shippingCost ?? 4.99;
   const reduceMotionQ = matchMedia("(prefers-reduced-motion: reduce)");
+  // Page scroll lock while the menu or the full bag is open. Overflow hidden covers desktop and
+  // iOS 16+; blocking touchmove outside scrollable panels covers older mobile browsers.
+  const locks = new Set();
+  let lockedAt = 0;
+  const setScrollLock = (reason, on) => {
+    const was = locks.size > 0;
+    on ? locks.add(reason) : locks.delete(reason);
+    const now = locks.size > 0;
+    if (now === was) return;
+    if (now) lockedAt = window.scrollY;
+    document.body.classList.toggle("scroll-locked", now);
+    if (!now && Math.abs(window.scrollY - lockedAt) > 1) window.scrollTo(0, lockedAt); // keep the reader's place
+  };
+  document.addEventListener("touchmove", (e) => {
+    if (!locks.size) return;
+    const panel = e.target.closest(".lines-scroll, .drawer");
+    if (panel && panel.scrollHeight > panel.clientHeight) return; // let the panel itself scroll
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+
   // Brief "bump" on an element whose value just changed.
   const bump = (el) => { if (!el || reduceMotionQ.matches) return; el.classList.remove("bumping"); void el.offsetWidth; el.classList.add("bumping"); };
 
@@ -537,6 +557,7 @@
       scrimEl.classList.toggle("open", on && mode === "full");
       document.body.classList.toggle("sheet-open", on);
       document.body.classList.toggle("sheet-full", on && mode === "full");
+      setScrollLock("bag", on && mode === "full");
       cartBtn.classList.toggle("active", on);
       cartBtn.setAttribute("aria-expanded", String(on));
     }
@@ -719,8 +740,8 @@
 
   // ---------- Chrome: menu, bag button, badge, toast ----------
   const drawer = $("#drawer"), scrim = $("#scrim"), menuBtn = $("#menuBtn");
-  function openMenu() { Sheet.close(); document.documentElement.style.setProperty("--menu-top", Math.max(0, $(".topbar").getBoundingClientRect().bottom) + "px"); drawer.classList.add("open"); scrim.classList.add("open"); menuBtn.setAttribute("aria-expanded", "true"); drawer.setAttribute("aria-hidden", "false"); }
-  function closeMenu() { drawer.classList.remove("open"); scrim.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); drawer.setAttribute("aria-hidden", "true"); }
+  function openMenu() { Sheet.close(); document.documentElement.style.setProperty("--menu-top", Math.max(0, $(".topbar").getBoundingClientRect().bottom) + "px"); setScrollLock("menu", true); drawer.classList.add("open"); scrim.classList.add("open"); menuBtn.setAttribute("aria-expanded", "true"); drawer.setAttribute("aria-hidden", "false"); }
+  function closeMenu() { setScrollLock("menu", false); drawer.classList.remove("open"); scrim.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); drawer.setAttribute("aria-hidden", "true"); }
   menuBtn.addEventListener("click", () => { haptic("tap"); drawer.classList.contains("open") ? closeMenu() : openMenu(); });
   scrim.addEventListener("click", () => { haptic("tap"); closeMenu(); });
   $("#cartBtn").addEventListener("click", () => { haptic("tap"); closeMenu(); Sheet.toggle(); });

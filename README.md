@@ -35,6 +35,10 @@ js/app.js         Hash router, views (home, shop, product) and the bottom bag ca
 - `#/product/gym-juice` — Gym Juice placeholder (coming soon)
 - Bag — a card at the bottom of the screen. It pops up when an item is added, then folds away; the bag button in the header opens it with the full bag (`#/cart` links open it too). Each item has a delete button. Checkout goes to Stripe once it's connected.
 
+## Design standards
+
+All changes must follow [DESIGN_STANDARDS.md](DESIGN_STANDARDS.md): text animations only move and fade (no color or scale changes), and blues are never layered or partially transparent.
+
 ## Publishing updates
 
 The site is served by GitHub Pages from `main`. Browsers cache CSS and JS, so when you change
