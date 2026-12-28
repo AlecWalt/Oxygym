@@ -5,7 +5,11 @@
   const money = (n) => "$" + n.toFixed(2);
   const find = (id) => PRODUCTS.find((p) => p.id === id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const FREE_SHIP = 40, SHIP_COST = 4.99;
+  const CFG = window.OXY_CONFIG || {};
+  const FREE_SHIP = CFG.freeShippingOver ?? 40, SHIP_COST = CFG.shippingCost ?? 4.99;
+  const reduceMotionQ = matchMedia("(prefers-reduced-motion: reduce)");
+  // Brief "bump" on an element whose value just changed.
+  const bump = (el) => { if (!el || reduceMotionQ.matches) return; el.classList.remove("bumping"); void el.offsetWidth; el.classList.add("bumping"); };
 
   // Product image for cards, feature block and bag: first photo, or a plain placeholder.
   const CAMERA_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.5-2h5L16 6"/><circle cx="12" cy="13" r="3.5"/></svg>`;
@@ -51,6 +55,7 @@
       const i = Math.round(track.scrollLeft / track.clientWidth);
       if (i === current) return;
       current = i;
+      haptic("select");
       dots.forEach((d, j) => d.classList.toggle("active", j === i));
       if (count) count.textContent = `${i + 1} / ${dots.length}`;
     };
@@ -227,6 +232,17 @@
       </div>`;
     },
 
+    success() {
+      return `
+      <section class="page-head center confirm">
+        <div class="confirm-check" id="confirmCheck"></div>
+        <p class="eyebrow">Order Confirmed</p>
+        <h1 class="h1">Thank <span class="accent">You.</span></h1>
+        <p class="muted">Your order is in. A receipt is on its way to your email.</p>
+        <a href="#/shop" class="btn btn-primary">Keep Shopping</a>
+      </section>`;
+    },
+
     notFound() {
       return `<section class="page-head center"><h1 class="h1">404</h1><p class="muted">Page not found.</p><a href="#/" class="btn btn-primary">Go Home</a></section>`;
     },
@@ -241,6 +257,7 @@
     let qty = 1;
     app.querySelectorAll(".ver").forEach((b) =>
       b.addEventListener("click", () => {
+        if (!b.classList.contains("active")) haptic("select");
         app.querySelectorAll(".ver").forEach((x) => { x.classList.remove("active"); x.setAttribute("aria-checked", "false"); });
         b.classList.add("active");
         b.setAttribute("aria-checked", "true");
@@ -248,6 +265,7 @@
         $("#verLabel").textContent = b.dataset.label;
         if (p.status !== "coming-soon") {
           const price = money(+b.dataset.price);
+          if ($("#pdpPrice").textContent !== price) bump($("#pdpPrice"));
           $("#pdpPrice").textContent = price;
           $("#sbPrice").textContent = price;
         }
@@ -255,8 +273,12 @@
     );
     app.querySelectorAll("[data-q]").forEach((b) =>
       b.addEventListener("click", () => {
-        qty = Math.max(1, Math.min(20, qty + +b.dataset.q));
+        const next = Math.max(1, Math.min(20, qty + +b.dataset.q));
+        if (next === qty) { haptic("warning"); shake($(".qty-row .qty")); return; }
+        qty = next;
+        haptic("tap");
         $("#qty").textContent = qty;
+        bump($("#qty"));
       })
     );
     const add = () => {
@@ -271,6 +293,7 @@
     a1.addEventListener("click", async () => {
       if (a1.classList.contains("done")) return;
       const added = add();
+      haptic("success");
       a1.classList.add("done");
       const anim = playCheck(a1);
       await wait(650);
@@ -286,6 +309,7 @@
     a2.addEventListener("click", async () => {
       if (bar.classList.contains("adding")) return;
       const added = add();
+      haptic("success");
       bar.classList.add("adding");
       await wait(240);
       await playCheck($(".sb-check", bar));
@@ -347,10 +371,17 @@
   function bindShop() {
     app.querySelectorAll(".pill").forEach((b) =>
       b.addEventListener("click", () => {
+        if (b.classList.contains("active")) return;
+        haptic("select");
         app.querySelectorAll(".pill").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
-        const f = b.dataset.filter;
-        $("#grid").innerHTML = PRODUCTS.filter((p) => f === "all" || p.status === f).map(card).join("");
+        const f = b.dataset.filter, grid = $("#grid");
+        const swap = () => {
+          grid.innerHTML = PRODUCTS.filter((p) => f === "all" || p.status === f).map(card).join("");
+          grid.querySelectorAll(".card").forEach((c, i) => { c.style.setProperty("--i", i); c.classList.add("enter"); });
+        };
+        if (reduceMotionQ.matches) return swap();
+        grid.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "ease-in" }).finished.then(swap);
       })
     );
   }
@@ -376,16 +407,19 @@
       const ship = subtotal === 0 || subtotal >= FREE_SHIP ? 0 : SHIP_COST;
       return { subtotal, ship, total: subtotal + ship, count: items.reduce((n, i) => n + i.qty, 0) };
     };
+    let lastPct = 0;
     const shipBar = (subtotal) => {
       const left = FREE_SHIP - subtotal, pct = Math.min(100, (subtotal / FREE_SHIP) * 100);
+      const from = lastPct; lastPct = pct;
       return `
         <div class="ship">
           <div class="ship-text">${left > 0 ? `You're <b>${money(left)}</b> away from free shipping` : `<b>Free shipping</b> unlocked`}</div>
-          <div class="ship-track"><span style="width:${pct}%"></span></div>
+          <div class="ship-track"><span style="width:${from}%" data-to="${pct}"></span></div>
         </div>`;
     };
+    const TRASH = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
     const row = (i, controls) => `
-      <li class="line">
+      <li class="line" data-key="${i.p.id}|${i.v.id}">
         ${productImage(i.p, "pimg-thumb")}
         <div class="line-info">
           <div class="line-name">${esc(i.p.name)}</div>
@@ -393,11 +427,14 @@
           ${controls ? `
           <div class="qty qty-sm">
             <button data-cq="-1" data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Decrease">−</button>
-            <span>${i.qty}</span>
+            <span class="qty-n">${i.qty}</span>
             <button data-cq="1" data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Increase">+</button>
           </div>` : ""}
         </div>
-        <div class="line-price">${money(i.v.price * i.qty)}</div>
+        <div class="line-side">
+          <div class="line-price">${money(i.v.price * i.qty)}</div>
+          ${controls ? `<button class="line-del" data-del data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Remove ${esc(i.p.name)} ${esc(i.v.label)}">${TRASH}</button>` : ""}
+        </div>
       </li>`;
 
     function renderAdded() {
@@ -443,7 +480,54 @@
           <div class="sum-row"><span>Shipping</span><span>${t.ship ? money(t.ship) : "FREE"}</span></div>
           <div class="sum-row sum-total"><span>Total</span><span>${money(t.total)}</span></div>
         </div>
-        <button class="btn btn-primary btn-block" data-checkout>Checkout</button>`;
+        ${checkoutButton(items)}`;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const bar = body.querySelector(".ship-track span");
+        if (bar) bar.style.width = bar.dataset.to + "%";
+      }));
+    }
+
+    function checkoutButton(items) {
+      const s = Checkout.status(items);
+      return `
+        <button class="btn btn-primary btn-block btn-checkout" data-checkout ${s.ready ? "" : 'aria-describedby="coNote"'}>
+          <span class="btn-text">${s.ready ? "Checkout" : "Checkout"}</span><span class="spinner" aria-hidden="true"></span>
+        </button>
+        <p class="co-note" id="coNote">${s.ready
+          ? `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Secure checkout by Stripe`
+          : esc(s.reason)}</p>`;
+    }
+
+    async function doCheckout(btn) {
+      const items = Cart.items();
+      const s = Checkout.status(items);
+      if (!s.ready) { haptic("warning"); shake(btn); toast(s.reason); return; }
+      haptic("success");
+      btn.classList.add("loading"); btn.disabled = true;
+      try {
+        await Checkout.start(items); // navigates away on success
+      } catch (e) {
+        btn.classList.remove("loading"); btn.disabled = false;
+        shake(btn); toast(e.message);
+      }
+    }
+
+    // Slide the row out, collapse its space, then remove it from the bag.
+    async function removeLine(btn) {
+      const li = btn.closest(".line");
+      haptic("heavy");
+      if (li && !reduceMotionQ.matches) {
+        const h = li.offsetHeight;
+        await li.animate(
+          [{ transform: "translateX(0)", opacity: 1, height: h + "px" },
+           { transform: "translateX(-40px)", opacity: 0, height: h + "px", offset: 0.55 },
+           { transform: "translateX(-40px)", opacity: 0, height: "0px", paddingTop: "0px", paddingBottom: "0px" }],
+          { duration: 380, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }
+        ).finished;
+      }
+      Cart.remove(btn.dataset.p, btn.dataset.v);
+      renderFull();
+      bump(body.querySelector(".sum-total span:last-child"));
     }
 
     function setOpen(on) {
@@ -495,16 +579,24 @@
     body.addEventListener("click", (e) => {
       const t = e.target.closest("button, a");
       if (!t) return;
-      if (t.hasAttribute("data-close")) close();
-      else if (t.hasAttribute("data-full")) showFull();
-      else if (t.hasAttribute("data-checkout")) toast("Checkout coming soon");
+      if (t.hasAttribute("data-close")) { haptic("tap"); close(); }
+      else if (t.hasAttribute("data-full")) { haptic("tap"); showFull(); }
+      else if (t.hasAttribute("data-checkout")) doCheckout(t);
+      else if (t.hasAttribute("data-del")) removeLine(t);
       else if (t.dataset.cq) {
         const item = Cart.items().find((i) => i.productId === t.dataset.p && i.versionId === t.dataset.v);
-        if (item) Cart.setQty(item.productId, item.versionId, item.qty + +t.dataset.cq);
+        if (!item) return;
+        if (item.qty + +t.dataset.cq < 1) { removeLine(t); return; }
+        haptic("tap");
+        Cart.setQty(item.productId, item.versionId, item.qty + +t.dataset.cq);
+        const key = `${t.dataset.p}|${t.dataset.v}`;
         renderFull();
+        const li = body.querySelector(`.line[data-key="${CSS.escape(key)}"]`);
+        if (li) { bump(li.querySelector(".qty-n")); bump(li.querySelector(".line-price")); }
+        bump(body.querySelector(".sum-total span:last-child"));
       }
     });
-    scrimEl.addEventListener("click", close);
+    scrimEl.addEventListener("click", () => { haptic("tap"); close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 
     // Drag the card down to dismiss it.
@@ -526,13 +618,13 @@
       el.classList.remove("dragging");
       el.style.transform = "";
       startY = null;
-      if (dy > 70) close();
+      if (dy > 70) { haptic("tap"); close(); }
     };
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
-    grip.addEventListener("click", close);
+    grip.addEventListener("click", () => { haptic("tap"); close(); });
 
     return { showAdded, showFull, close, toggle };
   })();
@@ -552,8 +644,16 @@
     if (!route) html = views.home();
     else if (route === "shop") html = views.shop();
     else if (route === "product") html = views.product(param);
+    else if (route === "success") html = views.success();
     else html = views.notFound();
     app.innerHTML = html;
+    // Page entrance: content rises in.
+    if (!reduceMotionQ.matches) app.animate(
+      [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+      { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
+    bindAccordions();
+    bindReveal();
+    if (route === "success") setTimeout(() => { const c = $("#confirmCheck"); if (c) playCheck(c); }, 250);
     document.body.classList.toggle("has-sticky", route === "product" && !!$(".sticky-buy:not([hidden])"));
     if (route === "product") bindProduct(param);
     if (route === "shop") bindShop();
@@ -567,17 +667,70 @@
     closeMenu();
   }
 
+  // Animated open/close for the product page's accordions.
+  function bindAccordions() {
+    app.querySelectorAll(".accordion details").forEach((d) => {
+      const summary = d.querySelector("summary");
+      summary.addEventListener("click", (e) => {
+        if (reduceMotionQ.matches) { haptic("tap"); return; }
+        e.preventDefault();
+        haptic("tap");
+        if (d.dataset.animating) return;
+        d.dataset.animating = "1";
+        const start = d.offsetHeight;
+        if (d.open) {
+          d.classList.add("closing");
+          const end = summary.offsetHeight;
+          d.animate([{ height: start + "px" }, { height: end + "px" }], { duration: 260, easing: "cubic-bezier(.4,0,.2,1)" })
+            .finished.then(() => { d.open = false; d.classList.remove("closing"); delete d.dataset.animating; });
+        } else {
+          d.open = true;
+          const end = d.offsetHeight;
+          d.animate([{ height: start + "px" }, { height: end + "px" }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" })
+            .finished.then(() => { delete d.dataset.animating; });
+          [...d.children].slice(1).forEach((c) =>
+            c.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: 60, fill: "backwards" }));
+        }
+      });
+    });
+  }
+
+  // Sections fade up as they scroll into view.
+  let revealObs = null;
+  function bindReveal() {
+    if (revealObs) revealObs.disconnect();
+    const els = app.querySelectorAll(".section, .feature, .cta-band, .brand-strip, .hero-media");
+    if (reduceMotionQ.matches || !("IntersectionObserver" in window)) return;
+    revealObs = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); revealObs.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((el) => {
+      if (el.getBoundingClientRect().top < innerHeight) return; // already on screen
+      el.classList.add("reveal");
+      revealObs.observe(el);
+    });
+  }
+
+  function shake(el) {
+    if (!el || reduceMotionQ.matches) return;
+    el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" },
+      { transform: "translateX(-3px)" }, { transform: "translateX(0)" }], { duration: 320, easing: "ease-out" });
+  }
+
   // ---------- Chrome: menu, bag button, badge, toast ----------
   const drawer = $("#drawer"), scrim = $("#scrim"), menuBtn = $("#menuBtn");
   function openMenu() { Sheet.close(); document.documentElement.style.setProperty("--menu-top", Math.max(0, $(".topbar").getBoundingClientRect().bottom) + "px"); drawer.classList.add("open"); scrim.classList.add("open"); menuBtn.setAttribute("aria-expanded", "true"); drawer.setAttribute("aria-hidden", "false"); }
   function closeMenu() { drawer.classList.remove("open"); scrim.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); drawer.setAttribute("aria-hidden", "true"); }
-  menuBtn.addEventListener("click", () => (drawer.classList.contains("open") ? closeMenu() : openMenu()));
-  scrim.addEventListener("click", closeMenu);
-  $("#cartBtn").addEventListener("click", () => { closeMenu(); Sheet.toggle(); });
-  $("#drawerBag").addEventListener("click", () => { closeMenu(); Sheet.showFull(); });
+  menuBtn.addEventListener("click", () => { haptic("tap"); drawer.classList.contains("open") ? closeMenu() : openMenu(); });
+  scrim.addEventListener("click", () => { haptic("tap"); closeMenu(); });
+  $("#cartBtn").addEventListener("click", () => { haptic("tap"); closeMenu(); Sheet.toggle(); });
+  $("#drawerBag").addEventListener("click", () => { haptic("tap"); closeMenu(); Sheet.showFull(); });
+  // A light tick on every link tap (menu links, cards, buttons that navigate).
+  document.addEventListener("click", (e) => { if (e.target.closest("a[href]")) haptic("tap"); });
 
   function updateBadge() {
     const n = Cart.count(), el = $("#cartCount");
+    if (String(n) !== el.textContent && n > 0 && !el.hidden) bumpBadge();
     el.textContent = n;
     el.hidden = n === 0;
   }
@@ -598,6 +751,14 @@
   document.addEventListener("cart:change", updateBadge);
   window.addEventListener("hashchange", () => { Sheet.close(); render(); window.scrollTo(0, 0); });
   $("#year").textContent = new Date().getFullYear();
+
+  // Returning from Stripe Checkout: ?checkout=success|cancel
+  const params = new URLSearchParams(location.search);
+  const result = params.get("checkout");
+  if (result) history.replaceState(null, "", location.pathname + (result === "success" ? "#/success" : "#/"));
+  if (result === "success") Cart.clear();
+
   updateBadge();
   render();
+  if (result === "cancel") setTimeout(() => { Sheet.showFull(); toast("Checkout cancelled. Your bag is saved."); }, 300);
 })();

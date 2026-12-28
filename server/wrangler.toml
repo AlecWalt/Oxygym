@@ -1,0 +1,15 @@
+name = "oxygym-checkout"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SITE_URL = "https://alecwalt.github.io/Oxygym/"
+ALLOWED_ORIGIN = "https://alecwalt.github.io"
+# Comma-separated Stripe Price IDs that may be sold. Fill in after creating products in Stripe.
+ALLOWED_PRICES = ""
+FREE_SHIPPING_OVER_CENTS = "4000"
+SHIPPING_CENTS = "499"
+SHIPPING_COUNTRIES = "US"
+
+# The secret key is NOT stored here. Set it with:
+#   npx wrangler secret put STRIPE_SECRET_KEY

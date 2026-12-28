@@ -1,5 +1,8 @@
 // Product catalog. Edit here to change names, versions, prices and ingredients.
 // Each product has exactly 3 versions (variants).
+// stripePrice: the Stripe Price ID for that version (price_...). Fill these in once the
+// Stripe account exists. Prices shown on the site come from `price` here, but the amount
+// actually charged always comes from Stripe, so keep the two in sync.
 window.PRODUCTS = [
   {
     id: "laundry-lift",
@@ -19,9 +22,9 @@ window.PRODUCTS = [
       "For heavy stains, pre-soak 30 minutes in warm water.",
     ],
     versions: [
-      { id: "500g", label: "500g", sub: "Starter", price: 14.99 },
-      { id: "1kg", label: "1kg", sub: "Standard", price: 24.99, badge: "Most Popular" },
-      { id: "2kg", label: "2kg", sub: "Bulk", price: 39.99, badge: "Best Value" },
+      { id: "0.5lb", label: "0.5lb", sub: "Sample", price: 6.99, stripePrice: "" },
+      { id: "2lb", label: "2lb", sub: "Standard", price: 24.99, badge: "Most Popular", stripePrice: "" },
+      { id: "5lb", label: "5lb", sub: "Bulk", price: 49.99, badge: "Best Value", stripePrice: "" },
     ],
     ingredients: [
       { name: "Sodium Percarbonate", role: "Oxygen booster — whitens & brightens" },
@@ -53,9 +56,9 @@ window.PRODUCTS = [
       "Run your normal wash cycle.",
     ],
     versions: [
-      { id: "v1", label: "500ml", sub: "Placeholder", price: 0 },
-      { id: "v2", label: "1L", sub: "Placeholder", price: 0 },
-      { id: "v3", label: "2L", sub: "Placeholder", price: 0 },
+      { id: "v1", label: "500ml", sub: "Placeholder", price: 0, stripePrice: "" },
+      { id: "v2", label: "1L", sub: "Placeholder", price: 0, stripePrice: "" },
+      { id: "v3", label: "2L", sub: "Placeholder", price: 0, stripePrice: "" },
     ],
     ingredients: [
       { name: "Ingredient TBD", role: "Placeholder", placeholder: true },

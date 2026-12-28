@@ -338,3 +338,92 @@ body.sheet-full { overflow: hidden; }
   .sticky-buy { display: none; }
   .cart-sheet { left: auto; right: 16px; bottom: 16px; width: 400px; }
 }
+
+/* =====================================================================
+   Interaction animations
+   ===================================================================== */
+
+/* Press feedback on everything tappable */
+.card, .ver, .pill, .icon-btn, .back, .sheet-x, .line-del, .qty button, .link-arrow,
+.drawer a, .drawer button, .footer-links a, .dot, .logo, summary {
+  transition: transform .14s var(--ease-out), color .2s, background .2s, border-color .2s, opacity .2s;
+}
+.card:active { transform: scale(.98); }
+.ver:active, .pill:active, .back:active { transform: scale(.95); }
+.icon-btn:active, .sheet-x:active, .line-del:active { transform: scale(.88); }
+.qty button:active { transform: scale(.8); }
+.drawer a:active, .drawer button:active { transform: translateX(4px); }
+.logo:active { transform: scale(.96); }
+.footer-links a:active { transform: translateX(3px); }
+summary:active { opacity: .6; }
+.link-arrow { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1.5px no-repeat; transition: background-size .3s var(--ease-out); }
+.link-arrow:hover, .link-arrow:active { background-size: 100% 1.5px; }
+.card .pimg img, .card .pimg-ph { transition: transform .4s var(--ease-out); }
+.card:active .pimg img, .card:active .pimg-ph { transform: scale(1.03); }
+
+/* Selected version pops */
+.ver.active { animation: pop-in .35s var(--ease-pop); }
+@keyframes pop-in { 0% { transform: scale(.94); } 100% { transform: scale(1); } }
+
+/* Value change bump (prices, quantities, totals) */
+.bumping { display: inline-block; animation: num-bump .32s var(--ease-pop); }
+@keyframes num-bump { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-3px) scale(1.12); color: var(--accent-ink); } 100% { transform: none; } }
+
+/* Shop grid cards enter after filtering */
+.card.enter { animation: card-in .42s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes card-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Menu links stagger in */
+.drawer a, .drawer button, .drawer-slogan { opacity: 0; transform: translateX(-12px); transition: opacity .3s, transform .35s var(--ease-out), color .2s, background .2s; }
+.drawer.open a, .drawer.open button, .drawer.open .drawer-slogan { opacity: 1; transform: none; }
+.drawer.open > :nth-child(1) { transition-delay: .05s; }
+.drawer.open > :nth-child(2) { transition-delay: .09s; }
+.drawer.open > :nth-child(3) { transition-delay: .13s; }
+.drawer.open > :nth-child(4) { transition-delay: .17s; }
+.drawer.open > :nth-child(5) { transition-delay: .21s; }
+.drawer.open > :nth-child(6) { transition-delay: .25s; }
+.drawer.open a:active, .drawer.open button:active { transition-delay: 0s; transform: translateX(4px); }
+
+/* Home hero entrance */
+.hero > * { animation: rise .6s var(--ease-out) both; }
+.hero > :nth-child(2) { animation-delay: .06s; }
+.hero > :nth-child(3) { animation-delay: .14s; }
+.hero > :nth-child(4) { animation-delay: .2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* Accordion height animation needs clipping */
+.accordion details { overflow: hidden; }
+summary::after { transition: transform .25s var(--ease-out), color .2s; }
+details[open]:not(.closing) summary::after { transform: rotate(180deg); }
+
+/* Bag: delete button, side column */
+.line-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; align-self: stretch; gap: 8px; }
+.line-del { width: 34px; height: 34px; margin-right: -8px; border-radius: 50%; display: grid; place-items: center; color: var(--grey-3); }
+.line-del:active { color: #e5484d; background: #fdecec; }
+.line { overflow: hidden; }
+
+/* Checkout button: loading spinner + note */
+.btn-checkout { position: relative; }
+.btn-checkout .spinner { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid rgba(0,0,0,.15); border-top-color: var(--ink); opacity: 0; transform: scale(.6); transition: opacity .2s, transform .2s; }
+.btn-checkout .btn-text { transition: opacity .2s; }
+.btn-checkout.loading .btn-text { opacity: 0; }
+.btn-checkout.loading .spinner { opacity: 1; transform: none; animation: spin .7s linear infinite; }
+.btn-checkout:disabled { background: var(--accent); color: var(--ink); cursor: progress; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.co-note { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; color: var(--grey-3); margin-top: 8px; }
+
+/* Order confirmed page */
+.confirm-check { width: 76px; height: 76px; display: grid; place-items: center; margin-bottom: 6px; }
+.confirm-check .swirl { width: 76px; height: 76px; }
+
+/* Toast entrance spring */
+.toast { transition: opacity .25s, transform .4s var(--ease-pop); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .reveal { opacity: 1; transform: none; }
+}
