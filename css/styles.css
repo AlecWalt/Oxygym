@@ -32,7 +32,7 @@ img { max-width: 100%; display: block; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* ---------- Type ---------- */
-.h1, .h2, .hero-title, .logo, .stat-n, .btn, .card-name, .pill, summary, .ver-label, .drawer a, .drawer button, .sheet-title, .line-name, .added-title {
+.h1, .h2, .hero-title, .logo, .stat-n, .btn, .card-name, .pill, .ver-label, .drawer a, .drawer button, .sheet-title, .line-name, .added-title {
   font-family: var(--display); text-transform: uppercase; letter-spacing: .01em; font-weight: 400;
 }
 .h1 { font-size: 46px; line-height: .95; }
@@ -232,7 +232,7 @@ img { max-width: 100%; display: block; }
 
 .accordion details { border-top: 1px solid var(--line); }
 .accordion details:last-child { border-bottom: 1px solid var(--line); }
-summary { list-style: none; padding: 18px 0; font-size: 20px; display: flex; justify-content: space-between; gap: 16px; cursor: pointer; }
+summary { list-style: none; padding: 18px 0; font-family: var(--body); font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 16px; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; font-family: var(--body); font-size: 22px; line-height: 1; color: var(--grey-3); }
 details[open] summary::after { content: "–"; }
