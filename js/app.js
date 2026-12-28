@@ -445,19 +445,22 @@
     const row = (i, controls) => `
       <li class="line" data-key="${i.p.id}|${i.v.id}">
         ${productImage(i.p, "pimg-thumb")}
-        <div class="line-info">
-          <div class="line-name">${esc(i.p.name)}</div>
-          <div class="muted small">${esc(i.v.label)} · ${esc(i.v.sub)}${controls ? "" : ` · Qty ${i.qty}`}</div>
-          ${controls ? `
-          <div class="qty qty-sm">
-            <button data-cq="-1" data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Decrease">−</button>
-            <span class="qty-n">${i.qty}</span>
-            <button data-cq="1" data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Increase">+</button>
-          </div>` : ""}
-        </div>
-        <div class="line-side">
-          <div class="line-price">${money(i.v.price * i.qty)}</div>
-          ${controls ? `<button class="line-del" data-del data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Remove ${esc(i.p.name)} ${esc(i.v.label)}">${TRASH}</button>` : ""}
+        <div class="line-main">
+          <div class="line-top">
+            <div class="line-name">${esc(i.p.name)}</div>
+            <div class="line-price">${money(i.v.price * i.qty)}</div>
+          </div>
+          <div class="line-size">Size: ${esc(i.v.label)} · ${esc(i.v.sub)}</div>
+          <div class="line-bottom">
+            ${controls ? `
+            <div class="qty qty-sm">
+              <button data-cq="-1" data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Decrease">−</button>
+              <span class="qty-n">${i.qty}</span>
+              <button data-cq="1" data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Increase">+</button>
+            </div>
+            <button class="line-del" data-del data-p="${i.p.id}" data-v="${i.v.id}" aria-label="Remove ${esc(i.p.name)} ${esc(i.v.label)}">${TRASH}<span class="line-del-text">Remove</span></button>`
+            : `<span class="muted small">Qty ${i.qty}</span>`}
+          </div>
         </div>
       </li>`;
 
@@ -494,17 +497,19 @@
       }
       body.innerHTML = `
         <div class="sheet-head">
-          <h2 class="sheet-title">Your Bag <span class="accent">(${t.count})</span></h2>
+          <h2 class="sheet-title">Your Bag <span class="accent">(${t.count} item${t.count === 1 ? "" : "s"})</span></h2>
           <button class="sheet-x" data-close aria-label="Close">×</button>
         </div>
         ${shipBar(t.subtotal)}
         <ul class="lines lines-scroll">${items.map((i) => row(i, true)).join("")}</ul>
-        <div class="summary">
-          <div class="sum-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
-          <div class="sum-row"><span>Shipping</span><span>${t.ship ? money(t.ship) : "FREE"}</span></div>
-          <div class="sum-row sum-total"><span>Total</span><span>${money(t.total)}</span></div>
-        </div>
-        ${checkoutButton(items)}`;
+        <div class="sheet-foot">
+          <div class="summary">
+            <div class="sum-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
+            <div class="sum-row"><span>Shipping</span><span>${t.ship ? money(t.ship) : "FREE"}</span></div>
+            <div class="sum-row sum-total"><span>Total</span><span>${money(t.total)}</span></div>
+          </div>
+          ${checkoutButton(items)}
+        </div>`;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const bar = body.querySelector(".ship-track span");
         if (bar) bar.style.width = bar.dataset.to + "%";
@@ -515,7 +520,8 @@
       const s = Checkout.status(items);
       return `
         <button class="btn btn-primary btn-block btn-checkout" data-checkout ${s.ready ? "" : 'aria-describedby="coNote"'}>
-          <span class="btn-text">${s.ready ? "Checkout" : "Checkout"}</span><span class="spinner" aria-hidden="true"></span>
+          <span class="btn-text">Checkout Securely</span><span class="spinner" aria-hidden="true"></span>
+          <span class="co-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </button>
         <p class="co-note" id="coNote">${s.ready
           ? `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Secure checkout by Stripe`
@@ -566,8 +572,20 @@
       cartBtn.setAttribute("aria-expanded", String(on));
     }
 
+    const desktop = matchMedia("(min-width: 768px)");
     function showAdded(added) {
       lastAdded = added;
+      if (desktop.matches) {
+        // Desktop: open the full side panel and slide the added line in.
+        showFull();
+        const li = body.querySelector(`.line[data-key="${CSS.escape(added.productId + "|" + added.versionId)}"]`);
+        if (li && !reduceMotionQ.matches) {
+          li.animate([{ opacity: 0, transform: "translateX(24px)" }, { opacity: 1, transform: "none" }],
+            { duration: 420, delay: 180, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+          li.scrollIntoView({ block: "nearest" });
+        }
+        return;
+      }
       if (mode === "full" && el.classList.contains("open")) { renderFull(); return; }
       mode = "added";
       renderAdded();
@@ -594,6 +612,7 @@
       clearTimeout(foldTimer);
       foldTimer = setTimeout(() => { if (mode === "added" && !hovering) close(); }, ms);
     }
+    desktop.addEventListener("change", () => close());
     const toggle = () => (el.classList.contains("open") && mode === "full" ? close() : showFull());
 
     // Pause auto-fold while the shopper is touching or hovering the card.
@@ -627,7 +646,7 @@
     // Drag the card down to dismiss it.
     let startY = null, dy = 0;
     const onDown = (e) => {
-      if (!el.classList.contains("open")) return;
+      if (!el.classList.contains("open") || desktop.matches) return; // drag-to-dismiss is for the mobile card
       if (e.target.closest("button, a, .lines-scroll")) return;
       startY = e.clientY; dy = 0;
       el.classList.add("dragging");
