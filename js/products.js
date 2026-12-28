@@ -13,6 +13,8 @@ window.PRODUCTS = [
     photos: [],
     status: "available",
     short: "Oxygen-powered booster that pulls sweat, stains and grime out of your training gear.",
+    // Feature checkmarks shown under the description on the product page.
+    features: ["6 Proteins", "No Optical Brighteners", "Fragrance Free", "Made in USA", "Works with Any Detergent"],
     description:
       "Laundry Lift is a powder booster you add alongside your regular detergent — not a replacement. " +
       "It whitens, lifts stains and improves wash performance so your training gear comes out cleaner every cycle.",

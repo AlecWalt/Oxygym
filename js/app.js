@@ -199,6 +199,10 @@
           <h1 class="h1">${esc(p.name)}</h1>
           <div class="pdp-price" id="pdpPrice">${soon ? "Coming Soon" : money(def.price)}</div>
           <p class="pdp-short">${esc(p.short)}</p>
+          ${p.features && p.features.length ? `
+          <ul class="features" aria-label="Product features">
+            ${p.features.map((f, i) => `<li style="--i:${i}"><span class="feat-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>${esc(f)}</li>`).join("")}
+          </ul>` : ""}
 
           <div class="opt-label">Version: <strong id="verLabel">${esc(def.label)}</strong></div>
           <div class="versions" role="radiogroup" aria-label="Choose version">
