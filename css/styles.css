@@ -116,19 +116,27 @@ img { max-width: 100%; display: block; }
 .pimg img { width: 100%; height: 100%; object-fit: cover; }
 .pimg-ph { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #b5b5b5; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; text-align: center; padding: 8px; }
 .pimg-ph svg { width: 28px; height: 28px; }
-.pimg-tall, .pimg-hero { aspect-ratio: 1 / 1; }
-.pimg-hero { aspect-ratio: 4 / 5; }
-.pimg-tall .pimg-ph svg, .pimg-hero .pimg-ph svg { width: 34px; height: 34px; }
+.pimg-tall { aspect-ratio: 1 / 1; }
+.pimg-tall .pimg-ph svg { width: 34px; height: 34px; }
 .pimg-thumb { aspect-ratio: 1; width: 68px; flex-shrink: 0; }
 .pimg-thumb .pimg-ph span { display: none; }
 .pimg-thumb .pimg-ph svg { width: 20px; height: 20px; }
 
 /* ---------- Hero (white) ---------- */
-.hero { padding: 44px var(--pad) 32px; }
+/* Fills the first screen below the promo bar and header; buttons sit at the bottom. */
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column;
+  min-height: calc(100vh - var(--chrome-h, 90px));
+  min-height: calc(100svh - var(--chrome-h, 90px)); /* mobile: ignore the collapsing browser bar */
+  padding: 44px var(--pad) calc(32px + env(safe-area-inset-bottom));
+}
+.hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; } /* animated backdrop slot */
+.hero-ctas { margin-top: auto; padding-top: 32px; }
+.hero-ctas > * { white-space: nowrap; flex-shrink: 0; }
 .hero-title { font-size: clamp(60px, 19vw, 128px); line-height: .88; margin-bottom: 18px; }
-.hero-sub { color: var(--grey-4); max-width: 32ch; margin-bottom: 26px; }
+.hero-sub { color: var(--grey-4); max-width: 32ch; }
 .hero-ctas { display: flex; align-items: center; gap: 22px; }
-.hero-media { padding: 0; }
 
 .brand-strip { overflow: hidden; white-space: nowrap; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin-top: 0; }
 .brand-track { display: flex; width: max-content; animation: marquee 22s linear infinite; }
@@ -167,11 +175,6 @@ img { max-width: 100%; display: block; }
 .feature-body p:not(.eyebrow) { margin: 12px 0 26px; color: var(--grey-4); }
 
 /* ---------- Why ---------- */
-.why-list { margin-top: 18px; }
-.why-list li { display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); color: var(--grey-4); }
-.why-list li:last-child { border-bottom: 1px solid var(--line); }
-.why-n { font-family: var(--display); font-size: 20px; color: var(--accent-ink); line-height: 1.3; }
-.why-list strong { display: block; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 20px; color: var(--ink); }
 
 /* ---------- CTA band ---------- */
 .cta-band { padding: 56px var(--pad) 64px; text-align: center; display: grid; gap: 24px; justify-items: center; }
@@ -344,7 +347,6 @@ body.scroll-locked { overflow: hidden; overscroll-behavior: none; }
   main, .footer > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
   .rail { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; margin: 0; padding: 0; }
   .grid { grid-template-columns: repeat(3, 1fr); }
-  .hero-media .pimg-hero { aspect-ratio: 16 / 7; }
   .feature { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
   .pdp { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
   .sticky-buy { display: none; }
@@ -396,10 +398,10 @@ summary:active { opacity: .6; }
 .drawer.open a:active, .drawer.open button:active { transition-delay: 0s; transform: translateX(4px); }
 
 /* Home hero entrance */
-.hero > * { animation: rise .6s var(--ease-out) both; }
-.hero > :nth-child(2) { animation-delay: .06s; }
-.hero > :nth-child(3) { animation-delay: .14s; }
-.hero > :nth-child(4) { animation-delay: .2s; }
+.hero-top > *, .hero-ctas { animation: rise .6s var(--ease-out) both; }
+.hero-top > :nth-child(2) { animation-delay: .06s; }
+.hero-top > :nth-child(3) { animation-delay: .14s; }
+.hero-ctas { animation-delay: .2s; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
 /* Scroll reveal */

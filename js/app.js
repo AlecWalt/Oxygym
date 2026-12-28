@@ -125,16 +125,18 @@
       const lift = find("laundry-lift");
       return `
       <section class="hero">
-        <p class="eyebrow">Performance Laundry Care</p>
-        <h1 class="hero-title">Train Hard.<br><span class="accent">Wash Harder.</span></h1>
-        <p class="hero-sub">Oxygen powered for stronger, healthier cleaning</p>
+        <!-- Animated backdrop goes here later. It sits behind the hero content and fills the section. -->
+        <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+        <div class="hero-top">
+          <p class="eyebrow">Performance Laundry Care</p>
+          <h1 class="hero-title">Train Hard.<br><span class="accent">Wash Harder.</span></h1>
+          <p class="hero-sub">Oxygen powered for stronger, healthier cleaning</p>
+        </div>
         <div class="hero-ctas">
           <a href="#/shop" class="btn btn-primary">Shop Now</a>
           <a href="#/product/laundry-lift" class="link-arrow">Laundry Lift →</a>
         </div>
       </section>
-
-      <div class="hero-media">${productImage(lift, "pimg-hero")}</div>
 
       <div class="brand-strip" aria-hidden="true">
         <div class="brand-track">
@@ -165,15 +167,6 @@
           <p>${esc(lift.description)}</p>
           <a href="#/product/laundry-lift" class="btn btn-primary btn-block">Shop Laundry Lift</a>
         </div>
-      </section>
-
-      <section class="section why">
-        <h2 class="h2">Why OxyGym</h2>
-        <ol class="why-list">
-          <li><span class="why-n">01</span><div><strong>Built for synthetics.</strong> Gym fabrics trap odor. Our formula is designed to break it down.</div></li>
-          <li><span class="why-n">02</span><div><strong>Booster, not a swap.</strong> Keep your detergent. Just add a scoop.</div></li>
-          <li><span class="why-n">03</span><div><strong>Stain-lifting proteins.</strong> Six proteins targeting sweat, oils and grime.</div></li>
-        </ol>
       </section>
 
       <section class="cta-band">
@@ -787,7 +780,7 @@
   let revealObs = null;
   function bindReveal() {
     if (revealObs) revealObs.disconnect();
-    const els = app.querySelectorAll(".section, .feature, .cta-band, .brand-strip, .hero-media");
+    const els = app.querySelectorAll(".section, .feature, .cta-band, .brand-strip");
     if (reduceMotionQ.matches || !("IntersectionObserver" in window)) return;
     revealObs = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add("in"); revealObs.unobserve(e.target); }
@@ -807,6 +800,13 @@
 
   // ---------- Chrome: menu, bag button, badge, toast ----------
   const drawer = $("#drawer"), scrim = $("#scrim"), menuBtn = $("#menuBtn");
+  // Height of the promo bar + header, so the home hero can fill the rest of the first screen.
+  const setChromeHeight = () => {
+    const h = $(".promo").offsetHeight + $(".topbar").offsetHeight;
+    document.documentElement.style.setProperty("--chrome-h", h + "px");
+  };
+  setChromeHeight();
+  window.addEventListener("resize", setChromeHeight);
   function openMenu() { Sheet.close(); document.documentElement.style.setProperty("--menu-top", Math.max(0, $(".topbar").getBoundingClientRect().bottom) + "px"); setScrollLock("menu", true); drawer.classList.add("open"); scrim.classList.add("open"); menuBtn.setAttribute("aria-expanded", "true"); drawer.setAttribute("aria-hidden", "false"); }
   function closeMenu() { setScrollLock("menu", false); drawer.classList.remove("open"); scrim.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); drawer.setAttribute("aria-hidden", "true"); }
   menuBtn.addEventListener("click", () => { haptic("tap"); drawer.classList.contains("open") ? closeMenu() : openMenu(); });
