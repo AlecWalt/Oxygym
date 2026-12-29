@@ -40,5 +40,5 @@ section of the OxyGym AI Context File.)
 
 - Header and menu are white with black text.
 - The menu icon stays black in every state and animates into an X when open.
-- The selected menu item gets a solid accent fill with black text.
+- The selected menu item is shown in blue text (`#0A9FD0`) with no background highlight.
 - The page behind the open menu or full bag must not scroll.
