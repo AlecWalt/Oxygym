@@ -42,7 +42,7 @@ window.PRODUCTS = [
       { name: "Amylase", role: "Breaks down starch-based stains" },
       { name: "Lactase", role: "Breaks down dairy-based residue" },
       { name: "Cellulase", role: "Keeps cotton fibres smooth & bright" },
-      { name: "Pectic Protein", role: "Breaks down fruit & plant stains" },
+      { name: "Pectinase", role: "Breaks down fruit & plant stains" },
     ],
   },
   {

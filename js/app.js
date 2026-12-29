@@ -167,8 +167,33 @@
 
       <section class="section stats">
         <div class="stat"><span class="stat-n">6</span><span class="stat-l">Active Proteins</span></div>
-        <div class="stat"><span class="stat-n">O<sub>2</sub></span><span class="stat-l">Oxygen Boost</span></div>
-        <div class="stat"><span class="stat-n">+1</span><span class="stat-l">Works With Your Detergent</span></div>
+        <div class="stat"><span class="stat-n">O<sub>2</sub></span><span class="stat-l">Oxygen-Powered Whitening</span></div>
+        <div class="stat"><span class="stat-n stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.2 10.1l3.4-.9-.9-3.4M20.8 13.9l-3.4.9.9 3.4M5.7 18.2l.9-3.4-3.4-.9M18.3 5.8l-.9 3.4 3.4.9"/></svg></span><span class="stat-l">Works In Cold Water</span></div>
+      </section>
+
+      <section class="section how">
+        <p class="eyebrow">How It Works</p>
+        <h2 class="h2">Three Steps. <span class="accent">Cleaner Clothes.</span></h2>
+        <ol class="how-steps">
+          <li>
+            <div class="how-media" aria-hidden="true"><span>Image</span></div>
+            <span class="how-n">01</span>
+            <h3>Add Your Detergent</h3>
+            <p>Use your regular detergent, same as always.</p>
+          </li>
+          <li>
+            <div class="how-media" aria-hidden="true"><span>Image</span></div>
+            <span class="how-n">02</span>
+            <h3>Add One Scoop</h3>
+            <p>Drop a scoop of Laundry Lift straight into the drum.</p>
+          </li>
+          <li>
+            <div class="how-media" aria-hidden="true"><span>Image</span></div>
+            <span class="how-n">03</span>
+            <h3>Wash As Normal</h3>
+            <p>Any detergent, any machine. Your clothes come out cleaner every cycle.</p>
+          </li>
+        </ol>
       </section>
 
       <section class="feature">
@@ -330,6 +355,91 @@
         <button class="btn btn-primary btn-block" type="submit">Send Message</button>
         <p class="muted small center">Prefer quick answers? Check the <a href="#/faq" class="link">FAQ</a>.</p>
       </form>`;
+    },
+
+    about() {
+      return `
+      <section class="page-head">
+        <p class="eyebrow">Our Story</p>
+        <h1 class="h1">About <span class="accent">OxyGym</span></h1>
+      </section>
+      <article class="doc">
+        <p class="doc-note"><strong>Placeholder.</strong> Replace this page's text with the OxyGym story.</p>
+        <h2>Why we started</h2>
+        <p><span class="ph">[Where the idea came from and the problem you set out to solve.]</span></p>
+        <h2>What makes it different</h2>
+        <p><span class="ph">[What sets Laundry Lift apart: the formula, the oxygen boost, the six proteins.]</span></p>
+        <h2>Who's behind it</h2>
+        <p><span class="ph">[The founders or team, and a line about each.]</span></p>
+        <p><a href="#/shop" class="btn btn-primary" style="margin-top:20px">Shop Now</a></p>
+      </article>`;
+    },
+
+    policy(kind) {
+      const pages = {
+        shipping: { title: "Shipping Policy", body: `
+          <h2>Processing time</h2>
+          <p>Orders are processed within <span class="ph">[X]</span> business days. Orders placed on weekends or holidays are processed the next business day.</p>
+          <h2>Shipping rates</h2>
+          <ul>
+            <li>Orders over ${money(FREE_SHIP)}: free shipping</li>
+            <li>Orders under ${money(FREE_SHIP)}: ${money(SHIP_COST)} flat rate</li>
+          </ul>
+          <h2>Where we ship</h2>
+          <p>We currently ship to <span class="ph">[the United States only / list of countries]</span>.</p>
+          <h2>Delivery times</h2>
+          <p>Standard delivery takes <span class="ph">[X–Y]</span> business days after your order ships, via <span class="ph">[carrier]</span>.</p>
+          <h2>Tracking</h2>
+          <p>You'll receive a tracking number by email when your order ships.</p>
+          <h2>Lost or damaged packages</h2>
+          <p><span class="ph">[What customers should do if a package is lost, late or arrives damaged, and how soon to contact you.]</span></p>` },
+        returns: { title: "Return Policy", body: `
+          <h2>Return window</h2>
+          <p>You can request a return within <span class="ph">[X]</span> days of delivery.</p>
+          <h2>Eligibility</h2>
+          <p><span class="ph">[Which items can be returned, e.g. unopened products only, and any items that can't be returned.]</span></p>
+          <h2>How to start a return</h2>
+          <p>Contact us through our <a href="#/contact" class="link">contact page</a> with your order number. <span class="ph">[Steps: return authorization, where to send it, who pays return shipping.]</span></p>
+          <h2>Refunds</h2>
+          <p>Approved refunds go back to your original payment method within <span class="ph">[X]</span> business days of us receiving the return. <span class="ph">[Whether original shipping is refunded.]</span></p>
+          <h2>Damaged or incorrect items</h2>
+          <p><span class="ph">[How to report a damaged or wrong item and what you'll do about it, e.g. replacement or refund, photo required.]</span></p>
+          <h2>Exchanges</h2>
+          <p><span class="ph">[Whether you offer exchanges, e.g. for a different size.]</span></p>` },
+        privacy: { title: "Privacy Policy", body: `
+          <h2>Information we collect</h2>
+          <ul>
+            <li>Order details: your name, email, shipping address and what you bought.</li>
+            <li>Messages you send us through the contact form.</li>
+            <li><span class="ph">[Anything else, e.g. newsletter sign-ups or analytics data.]</span></li>
+          </ul>
+          <p>Payments are processed by Stripe. We never see or store your full card details.</p>
+          <h2>How we use it</h2>
+          <p>To process and ship your order, send order updates and answer your questions. <span class="ph">[Marketing emails, if any, and how to opt out.]</span></p>
+          <h2>Who we share it with</h2>
+          <p>Only the services needed to run the store: Stripe (payments), <span class="ph">[shipping carrier]</span>, <span class="ph">[email provider]</span>. We do not sell your personal information.</p>
+          <h2>Cookies and local storage</h2>
+          <p>Your bag is saved in your browser's local storage so it's still there when you come back. <span class="ph">[Analytics or other cookies, if any.]</span></p>
+          <h2>Your rights</h2>
+          <p><span class="ph">[How customers can access, correct or delete their data, and any state-specific rights, e.g. California.]</span></p>
+          <h2>Data retention</h2>
+          <p><span class="ph">[How long you keep order and contact records.]</span></p>
+          <h2>Changes to this policy</h2>
+          <p>We'll post any changes on this page with a new "last updated" date.</p>` },
+      };
+      const pg = pages[kind];
+      return `
+      <section class="page-head">
+        <p class="eyebrow">Policies</p>
+        <h1 class="h1">${pg.title}</h1>
+        <p class="updated">Last updated: <span class="ph">[date]</span></p>
+      </section>
+      <article class="doc">
+        <p class="doc-note"><strong>Template.</strong> Fill in the bracketed parts before launch${kind === "privacy" ? ", and have the final policy reviewed" : ""}.</p>
+        ${pg.body}
+        <h2>Questions</h2>
+        <p>Reach us through our <a href="#/contact" class="link">contact page</a>.</p>
+      </article>`;
     },
 
     notFound() {
@@ -781,7 +891,15 @@
     else if (route === "success") html = views.success();
     else if (route === "faq") html = views.faq();
     else if (route === "contact") html = views.contact();
+    else if (route === "about") html = views.about();
+    else if (["shipping", "returns", "privacy"].includes(route)) html = views.policy(route);
     else html = views.notFound();
+    // Browser tab title for each page
+    const prod = route === "product" && find(param);
+    const titles = { shop: "Shop", faq: "FAQ", contact: "Contact", about: "About", success: "Order Confirmed",
+      shipping: "Shipping Policy", returns: "Return Policy", privacy: "Privacy Policy" };
+    const name = !route ? "" : prod ? prod.name : titles[route] || "Page Not Found";
+    document.title = name ? `${name} | OxyGym` : "OxyGym | Simply Stronger";
     app.innerHTML = html;
     // Page entrance: content rises in.
     if (!reduceMotionQ.matches) app.animate(

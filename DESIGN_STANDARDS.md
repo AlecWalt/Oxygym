@@ -32,7 +32,7 @@ section of the OxyGym AI Context File.)
 
 - Call the active ingredients **proteins**, never "enzymes", anywhere (copy, labels, code
   comments shown to users, marketing). Laundry Lift's protein blend is six proteins: Lipase,
-  Protease, Amylase, Lactase, Cellulase and Pectic Protein.
+  Protease, Amylase, Lactase, Cellulase and Pectinase.
 - Never use the term **"gym kit"** (or "your kit") anywhere. Use "gear", "training gear" or
   "gym clothes" instead.
 
