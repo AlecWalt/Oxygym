@@ -39,13 +39,13 @@
     if (reduceMotionQ.matches) { el.textContent = v; return; }
     el.classList.add("swap");
     el.getAnimations().forEach((a) => a.cancel());
-    const out = el.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(-10px)", opacity: 0 }],
+    const out = el.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(-3px)", opacity: 0 }],
       { duration: 130, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
     out.onfinish = () => {
       if (el._to !== v) return;
       el.textContent = v;
       out.cancel();
-      el.animate([{ transform: "translateX(10px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      el.animate([{ transform: "translateX(3px)", opacity: 0 }, { transform: "none", opacity: 1 }],
         { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
     };
   };
@@ -157,13 +157,6 @@
         </div>
       </section>
 
-      <div class="brand-strip" aria-hidden="true">
-        <div class="brand-track">
-          <span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span>
-          <span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span><span>Simply <b>Stronger</b></span>
-        </div>
-      </div>
-
       <section class="section">
         <div class="section-head">
           <h2 class="h2">Shop</h2>
@@ -261,7 +254,7 @@
               <summary>Description</summary>
               <p>${esc(p.description)}</p>
             </details>
-            <details ${soon ? "" : "open"}>
+            <details>
               <summary>Ingredients</summary>
               <ul class="ing">${p.ingredients.map(ingRow).join("")}</ul>
               ${p.proteins.length ? `
@@ -863,7 +856,7 @@
   let revealObs = null;
   function bindReveal() {
     if (revealObs) revealObs.disconnect();
-    const els = app.querySelectorAll(".section, .feature, .cta-band, .brand-strip");
+    const els = app.querySelectorAll(".section, .feature, .cta-band");
     if (reduceMotionQ.matches || !("IntersectionObserver" in window)) return;
     revealObs = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add("in"); revealObs.unobserve(e.target); }

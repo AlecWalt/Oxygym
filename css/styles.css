@@ -138,11 +138,7 @@ img { max-width: 100%; display: block; }
 .hero-sub { color: var(--grey-4); max-width: 32ch; }
 .hero-ctas { display: flex; align-items: center; gap: 22px; }
 
-.brand-strip { overflow: hidden; white-space: nowrap; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin-top: 0; }
-.brand-track { display: flex; width: max-content; animation: marquee 22s linear infinite; }
-.brand-track span { font-family: var(--display); text-transform: uppercase; font-size: 26px; padding: 0 18px; color: var(--ink); }
-.brand-track b { font-weight: 400; color: var(--accent-ink); }
-@media (prefers-reduced-motion: reduce) { .promo-track, .brand-track { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .promo-track { animation: none; } }
 
 /* ---------- Sections ---------- */
 .section { padding: 40px var(--pad); }
@@ -382,7 +378,7 @@ summary:active { opacity: .6; }
 /* Value change bump (prices, quantities, totals) */
 .swap { display: inline-block; }
 .bumping { display: inline-block; animation: num-bump .34s var(--ease-out); }
-@keyframes num-bump { 0% { transform: translateX(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes num-bump { 0% { transform: translateX(3px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 /* Shop grid cards enter after filtering */
 .card.enter { animation: card-in .42s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
