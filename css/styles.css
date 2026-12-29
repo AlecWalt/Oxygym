@@ -440,20 +440,6 @@ summary:active { opacity: .6; }
   .reveal { opacity: 1; transform: none; }
 }
 
-/* How it works (image slots are placeholders until illustrations are ready) */
-.how-steps { display: grid; gap: 28px; margin-top: 22px; counter-reset: none; }
-.how-steps li { display: grid; grid-template-columns: 88px 1fr; grid-template-rows: auto auto 1fr; column-gap: 18px; align-items: start; align-content: start; }
-.how-media { grid-row: 1 / 4; aspect-ratio: 1; border-radius: var(--r-md); background: var(--grey-1); display: grid; place-items: center; }
-.how-media span { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--grey-3); }
-.how-n { font-family: var(--display); font-size: 16px; color: var(--accent-ink); line-height: 1.2; }
-.how-steps h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 22px; line-height: 1.1; margin: 2px 0 4px; }
-.how-steps p { color: var(--grey-4); font-size: 15px; }
-@media (min-width: 768px) {
-  .how-steps { grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  .how-steps li { grid-template-columns: 1fr; grid-template-rows: none; }
-  .how-media { grid-row: auto; margin-bottom: 16px; }
-}
-
 /* Policy & About templates */
 .doc { padding: 0 var(--pad) 56px; max-width: 680px; }
 .doc-note { background: var(--grey-1); border-radius: var(--r-md); padding: 14px 16px; font-size: 14px; color: var(--grey-4); margin: 8px 0 24px; }

@@ -171,31 +171,6 @@
         <div class="stat"><span class="stat-n stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.2 10.1l3.4-.9-.9-3.4M20.8 13.9l-3.4.9.9 3.4M5.7 18.2l.9-3.4-3.4-.9M18.3 5.8l-.9 3.4 3.4.9"/></svg></span><span class="stat-l">Works In Cold Water</span></div>
       </section>
 
-      <section class="section how">
-        <p class="eyebrow">How It Works</p>
-        <h2 class="h2">Three Steps. <span class="accent">Cleaner Clothes.</span></h2>
-        <ol class="how-steps">
-          <li>
-            <div class="how-media" aria-hidden="true"><span>Image</span></div>
-            <span class="how-n">01</span>
-            <h3>Add Your Detergent</h3>
-            <p>Use your regular detergent, same as always.</p>
-          </li>
-          <li>
-            <div class="how-media" aria-hidden="true"><span>Image</span></div>
-            <span class="how-n">02</span>
-            <h3>Add One Scoop</h3>
-            <p>Drop a scoop of Laundry Lift straight into the drum.</p>
-          </li>
-          <li>
-            <div class="how-media" aria-hidden="true"><span>Image</span></div>
-            <span class="how-n">03</span>
-            <h3>Wash As Normal</h3>
-            <p>Any detergent, any machine. Your clothes come out cleaner every cycle.</p>
-          </li>
-        </ol>
-      </section>
-
       <section class="feature">
         ${productImage(lift, "pimg-tall")}
         <div class="feature-body">
@@ -431,7 +406,7 @@
       <article class="doc">
         <p class="doc-note"><strong>Template.</strong> Fill in the bracketed parts before launch${kind === "privacy" ? ", and have the final policy reviewed" : ""}.</p>
         ${pg.body}
-        <h2>Questions</h2>
+        <h2>Additional Questions</h2>
         <p>Reach us through our <a href="#/contact" class="link">contact page</a>.</p>
       </article>`;
     },
