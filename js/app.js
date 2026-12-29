@@ -395,17 +395,11 @@
           <p><span class="ph">[What customers should do if a package is lost, late or arrives damaged, and how soon to contact you.]</span></p>` },
         returns: { title: "Return Policy", body: `
           <h2>Return window</h2>
-          <p>You can request a return within <span class="ph">[X]</span> days of delivery.</p>
-          <h2>Eligibility</h2>
-          <p><span class="ph">[Which items can be returned, e.g. unopened products only, and any items that can't be returned.]</span></p>
-          <h2>How to start a return</h2>
-          <p>Contact us through our <a href="#/contact" class="link">contact page</a> with your order number. <span class="ph">[Steps: return authorization, where to send it, who pays return shipping.]</span></p>
+          <p>Due to the nature of our product, we cannot accept returns. However, we do offer unconditional refunds in the case of product quality issues.</p>
+          <h2>How to request a refund</h2>
+          <p>Just reach out through our <a href="#/contact" class="link">contact page</a> with your order number. You will be asked to provide photos of the faulty product condition.</p>
           <h2>Refunds</h2>
-          <p>Approved refunds go back to your original payment method within <span class="ph">[X]</span> business days of us receiving the return. <span class="ph">[Whether original shipping is refunded.]</span></p>
-          <h2>Damaged or incorrect items</h2>
-          <p><span class="ph">[How to report a damaged or wrong item and what you'll do about it, e.g. replacement or refund, photo required.]</span></p>
-          <h2>Exchanges</h2>
-          <p><span class="ph">[Whether you offer exchanges, e.g. for a different size.]</span></p>` },
+          <p>All approved refunds will go back to your original payment method within <span class="ph">[X]</span> business days of your request being approved.</p>` },
         privacy: { title: "Privacy Policy", body: `
           <h2>Information we collect</h2>
           <ul>
